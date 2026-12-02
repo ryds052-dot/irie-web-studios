@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TYPE, UNITS, money, stayTotal, unitFree } from "./data";
 import { Icon, Modal, Plate } from "./parts";
 
@@ -22,6 +22,9 @@ function FloorPlan({ plan, name }) {
 function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }) {
   const t = TYPE[typeKey];
   const [shot, setShot] = useState(0);
+  const swipe = useRef(null);
+  const n = t.gallery.length;
+  const step = (d) => setShot((s) => (s + d + n) % n);
   const units = UNITS.filter((u) => u.type === typeKey);
   const total = stayTotal(t.from, arrive, nights);
   const tooSmall = t.sleeps < Number(guests);
@@ -35,7 +38,28 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
       <h2 id="sg-drawer-t">{t.name}</h2>
 
       <div className="sg-gal">
-        <Plate photo={t.gallery[shot]} className="sg-gal-main" key={shot} />
+        <div
+          className="sg-gal-stage"
+          role="group"
+          aria-roledescription="carousel"
+          aria-label={`${t.name} photos, ${shot + 1} of ${n}. Use the arrow keys or swipe.`}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+            if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+          }}
+          onPointerDown={(e) => { swipe.current = e.clientX; }}
+          onPointerUp={(e) => {
+            const dx = e.clientX - (swipe.current ?? e.clientX);
+            swipe.current = null;
+            if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+          }}
+        >
+          <Plate photo={t.gallery[shot]} className="sg-gal-main" key={shot} />
+          <button type="button" className="sg-gal-nav sg-gal-prev" onClick={() => step(-1)} aria-label="Previous photo">←</button>
+          <button type="button" className="sg-gal-nav sg-gal-next" onClick={() => step(1)} aria-label="Next photo">→</button>
+          <span className="sg-gal-count" aria-hidden="true">{shot + 1} / {n}</span>
+        </div>
         <div className="sg-gal-thumbs" role="group" aria-label="Photos">
           {t.gallery.map((g, i) => (
             <button key={g.alt} aria-pressed={i === shot} aria-label={g.alt} onClick={() => setShot(i)}>

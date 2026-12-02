@@ -1,5 +1,77 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PHOTOS } from "./data";
+
+const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* A room's photos stacked: hovering or focusing the card plays through them. */
+export function RoomShow({ gallery, className = "" }) {
+  const [i, setI] = useState(0);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on || calm()) return;
+    const t = setInterval(() => setI((n) => (n + 1) % gallery.length), 1300);
+    return () => clearInterval(t);
+  }, [on, gallery.length]);
+  const ref = useRef(null);
+  // listen on the card around the photo, since a button overlays it
+  useEffect(() => {
+    const card = ref.current?.parentElement;
+    if (!card) return;
+    const start = (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      setOn(true);
+      setI((n) => (n + 1) % gallery.length);
+    };
+    const stop = () => { setOn(false); setI(0); };
+    card.addEventListener("pointerenter", start);
+    card.addEventListener("pointerleave", stop);
+    card.addEventListener("focusin", start);
+    card.addEventListener("focusout", stop);
+    return () => {
+      card.removeEventListener("pointerenter", start);
+      card.removeEventListener("pointerleave", stop);
+      card.removeEventListener("focusin", start);
+      card.removeEventListener("focusout", stop);
+    };
+  }, [gallery.length]);
+  return (
+    <figure ref={ref} className={`sg-plate sg-show ${className}`}>
+      {gallery.map((g, n) => (
+        <img key={g.src + n} src={g.src} alt={n === 0 ? g.alt : ""} aria-hidden={n === 0 ? undefined : true}
+          className={n === i ? "is-on" : ""} loading="lazy" decoding="async" />
+      ))}
+      <span className="sg-show-ticks" aria-hidden="true">
+        {gallery.map((g, n) => <span key={n} className={n === i ? "is-on" : ""} />)}
+      </span>
+    </figure>
+  );
+}
+
+/* A number that counts up the first time it scrolls into view. */
+export function CountUp({ to, suffix = "" }) {
+  const ref = useRef(null);
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || calm() || !("IntersectionObserver" in window)) return;
+    let raf;
+    setN(0);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (t) => {
+        const k = Math.min(1, (t - t0) / 1400);
+        setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [to]);
+  return <span ref={ref}>{n}{suffix}</span>;
+}
 
 /* A photo slot. Pass `id` for a named slot in PHOTOS, or `photo` ({src, scene, alt}). */
 // `inline` renders spans instead of figure, for use inside buttons.

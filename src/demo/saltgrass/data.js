@@ -2,19 +2,16 @@
 // Every name, price, booking and review below is sample content for the demo.
 
 // Photo slots. With src set, the photo shows; with src null, a designed colour
-// plate (scene) stands in. house-dusk*, sea-wall-dinner, four-poster and
-// teal-cottage were generated for this demo with Higgsfield. The rest are from Pixabay under the Pixabay Content
+// plate (scene) stands in. house-dusk*, sea-wall-dinner, four-poster,
+// teal-cottage, balcony-breakfast, lookout-lounge and breadfruit-patio were generated for this demo with Higgsfield. The rest are from Pixabay under the Pixabay Content
 // License (free use, no attribution required), resized to WebP:
 //   palms-sunset      pixabay.com/photos/bali-palm-trees-sunset-travel-2975787/
 //   infinity-pool     pixabay.com/photos/infinity-pool-pool-swimming-pool-2396808/
 //   terrace-dusk      pixabay.com/photos/hotel-pool-sea-dusk-water-blue-928937/
-//   sea-view-table    pixabay.com/photos/indoors-vacation-table-wine-4234071/
 //   sea-gate          pixabay.com/photos/clearwater-villa-ocean-view-barbados-1549550/
-//   garden-pool-room  pixabay.com/photos/manor-house-sri-lanka-hotel-pool-2359884/
 //   water-garden      pixabay.com/photos/pool-resort-tropical-palm-trees-1008338/
 //   garden-sea        pixabay.com/photos/indonesia-resort-private-pool-4889788/
 //   bedroom-luxe      pixabay.com/photos/bed-hotel-luxurious-bedroom-4416515/
-//   suite-lounge      pixabay.com/photos/real-estate-luxury-villa-vacation-4955093/
 //   cottage-night     pixabay.com/photos/full-moon-night-house-garden-229629/
 export const PHOTOS = {
   hero: { src: "/demo/saltgrass/house-dusk-hero.webp", scene: "dusk", alt: "The white house on the sea wall at dusk, its pool holding the sunset" },
@@ -61,7 +58,7 @@ export const ROOM_TYPES = [
     amenities: ["Breakfast balcony", "Daybed for a third guest", "Walk-in shower", "Ceiling fan + A/C", "Beach bag + towels", "Mini fridge"],
     plan: PLAN_TWIN,
     gallery: [
-      { src: "/demo/saltgrass/sea-view-table.webp", scene: "morning", alt: "A table set by tall windows onto the shore" },
+      { src: "/demo/saltgrass/balcony-breakfast.webp", scene: "morning", alt: "Breakfast for two on the balcony above the sea wall" },
       { src: "/demo/saltgrass/sea-gate.webp", scene: "noon", alt: "The garden gate on the sea wall" },
       { src: "/demo/saltgrass/palms-sunset.webp", scene: "night", alt: "Sunset through the palms" },
     ],
@@ -72,7 +69,7 @@ export const ROOM_TYPES = [
     amenities: ["Private patio", "Steps from the pool", "Outdoor shower", "Ceiling fan + A/C", "Hammock", "Coffee kit"],
     plan: PLAN_GARDEN,
     gallery: [
-      { src: "/demo/saltgrass/garden-pool-room.webp", scene: "garden", alt: "A garden room opening onto the pool" },
+      { src: "/demo/saltgrass/breadfruit-patio.webp", scene: "garden", alt: "The patio and lap pool under the breadfruit tree" },
       { src: "/demo/saltgrass/water-garden.webp", scene: "noon", alt: "The water garden under the palms" },
       { src: "/demo/saltgrass/garden-sea.webp", scene: "morning", alt: "Flowering garden above the sea" },
     ],
@@ -94,7 +91,7 @@ export const ROOM_TYPES = [
     amenities: ["Wraparound veranda", "Separate lounge", "Soaking tub", "Ceiling fan + A/C", "Espresso machine", "Welcome rum punch"],
     plan: PLAN_SUITE,
     gallery: [
-      { src: "/demo/saltgrass/suite-lounge.webp", scene: "dusk", alt: "An open lounge under timber beams beside a private pool" },
+      { src: "/demo/saltgrass/lookout-lounge.webp", scene: "dusk", alt: "The suite lounge opening onto the veranda and the bay at sunset" },
       { src: "/demo/saltgrass/terrace-dusk.webp", scene: "noon", alt: "The view from the top floor at dusk" },
       { src: "/demo/saltgrass/infinity-pool.webp", scene: "night", alt: "The pool and the open sea" },
     ],
@@ -149,7 +146,26 @@ export const addDays = (isoDate, n) => {
 };
 export const todayIso = () => iso(new Date());
 
-export const money = (n) => `US$${Number(n).toLocaleString("en-US")}`;
+// Prices are set in US dollars. The currency switch shows them in another
+// currency at a fixed sample rate (it is a demo, so there are no live rates).
+export const CURRENCIES = [
+  { code: "USD", sign: "US$", rate: 1, step: 1 },
+  { code: "JMD", sign: "J$", rate: 157, step: 100 },
+  { code: "GBP", sign: "£", rate: 0.79, step: 1 },
+  { code: "CAD", sign: "C$", rate: 1.39, step: 1 },
+  { code: "EUR", sign: "€", rate: 0.92, step: 1 },
+];
+let cur = CURRENCIES[0];
+export const setCurrency = (code) => { cur = CURRENCIES.find((c) => c.code === code) ?? CURRENCIES[0]; };
+export const money = (n) => {
+  const v = Math.round((Number(n) * cur.rate) / cur.step) * cur.step;
+  return cur.sign + v.toLocaleString("en-US");
+};
+// short form for calendar cells: J$38k rather than J$38,500
+export const moneyShort = (n) => {
+  const v = Number(n) * cur.rate;
+  return v >= 10000 ? cur.sign + Math.round(v / 1000) + "k" : cur.sign + Math.round(v);
+};
 export const niceDate = (day, opts = { weekday: "short", day: "numeric", month: "short" }) =>
   new Date(day + "T12:00:00").toLocaleDateString("en-GB", opts);
 

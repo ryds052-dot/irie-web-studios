@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LOWEST, addDays, houseFull, iso, nightlyRate, todayIso } from "./data";
+import { LOWEST, addDays, houseFull, iso, moneyShort, nightlyRate, todayIso } from "./data";
 import { Icon } from "./parts";
 
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
@@ -38,7 +38,7 @@ function Month({ year, month, arrive, nights, onPick }) {
               onClick={() => onPick(day)}
             >
               <span className="sg-cal-n">{n}</span>
-              <span className="sg-cal-p">{past ? "" : full ? "Full" : `$${rate}`}</span>
+              <span className="sg-cal-p">{past ? "" : full ? "Full" : moneyShort(rate)}</span>
             </button>
           );
         })}

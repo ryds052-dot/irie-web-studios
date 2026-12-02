@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Seo from "../../components/Seo";
-import { GROUPS, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, stayTotal, todayIso, unitFree } from "./data";
-import { Icon, Modal, Plate } from "./parts";
+import { CURRENCIES, GROUPS, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, setCurrency, stayTotal, todayIso, unitFree } from "./data";
+import { CountUp, Icon, Modal, Plate, RoomShow } from "./parts";
 import Calendar from "./Calendar";
 import PropertyPlan from "./PropertyPlan";
 import RoomDrawer from "./RoomDrawer";
@@ -24,6 +24,11 @@ function defaultArrive() {
   return addDays(todayIso(), 21);
 }
 
+const CUR_KEY = "saltgrass-currency";
+const savedCurrency = () => {
+  try { return localStorage.getItem(CUR_KEY) || "USD"; } catch { return "USD"; }
+};
+
 const scrollTo = (id, block = "start") => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block });
 
 export default function Saltgrass() {
@@ -39,6 +44,15 @@ export default function Saltgrass() {
   const [form, setForm] = useState(() => ({ arrive: defaultArrive(), nights: 4, guests: 2, type: ROOM_TYPES[0].key, unit: null }));
   const [sent, setSent] = useState(null);
   const [showBar, setShowBar] = useState(false);
+  const [cur, setCur] = useState(savedCurrency);
+  const [active, setActive] = useState(null);
+
+  // every price on the page reads the chosen currency while rendering
+  setCurrency(cur);
+  const pickCurrency = (code) => {
+    setCur(code);
+    try { localStorage.setItem(CUR_KEY, code); } catch { /* private mode */ }
+  };
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
@@ -57,7 +71,7 @@ export default function Saltgrass() {
 
   // scroll reveals
   useEffect(() => {
-    const els = root.current.querySelectorAll("[data-rv]");
+    const els = root.current.querySelectorAll("[data-rv], [data-clip]");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       els.forEach((e) => e.classList.add("in"));
       return;
@@ -67,6 +81,17 @@ export default function Saltgrass() {
       { rootMargin: "0px 0px -8% 0px" }
     );
     els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+
+  // header link for the section in view
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    NAV.forEach((n) => { const el = document.getElementById(n.id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, []);
 
@@ -152,14 +177,22 @@ export default function Saltgrass() {
         <Link to="/work">Made by Irie Web Studios →</Link>
       </div>
 
+      <div className="sg-progress" aria-hidden="true" />
+
       {/* header */}
       <header className="sg-head">
         <a href="#top" onClick={go("top")} className="sg-mark" aria-label="Saltgrass House, back to top">
           Saltgrass<span>House · Ocho Rios</span>
         </a>
         <nav className="sg-nav" aria-label="Sections">
-          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a>)}
+          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} aria-current={active === n.id ? "location" : undefined}>{n.label}</a>)}
         </nav>
+        <label className="sg-cur">
+          <span className="sg-sr">Currency</span>
+          <select value={cur} onChange={(e) => pickCurrency(e.target.value)}>
+            {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+          </select>
+        </label>
         <a href="#book" onClick={(e) => { e.preventDefault(); toBooking(); }} className="sg-btn sg-btn-sm sg-head-cta">Check rates</a>
         <button className="sg-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="sg-menu">
           {menu ? "Close" : "Menu"}
@@ -184,7 +217,11 @@ export default function Saltgrass() {
           <div className="sg-hero-shade" aria-hidden="true" />
           <div className="sg-hero-copy">
             <p className="sg-eyebrow sg-light">Twelve rooms · St Ann, Jamaica</p>
-            <h1>A small house<br />on the <em>sea wall</em>,<br />eight minutes from the falls.</h1>
+            <h1>
+              <span className="sg-line"><span>A small house</span></span>
+              <span className="sg-line"><span>on the <em>sea wall</em>,</span></span>
+              <span className="sg-line"><span>eight minutes from the falls.</span></span>
+            </h1>
           </div>
 
           <div className="sg-book-wrap" ref={heroBook}>
@@ -250,9 +287,9 @@ export default function Saltgrass() {
                 Saltgrass sits right on the water on the east side of Ocho Rios. Town is close enough to walk to for dinner. It's far enough away that at night all you hear is the reef.
               </p>
               <dl className="sg-facts">
-                <div><dt>12</dt><dd>Rooms & suites</dd></div>
-                <div><dt>40 m</dt><dd>To the reef</dd></div>
-                <div><dt>90 min</dt><dd>From MBJ airport</dd></div>
+                <div><dt><CountUp to={12} /></dt><dd>Rooms & suites</dd></div>
+                <div><dt><CountUp to={40} suffix=" m" /></dt><dd>To the reef</dd></div>
+                <div><dt><CountUp to={90} suffix=" min" /></dt><dd>From MBJ airport</dd></div>
               </dl>
             </div>
           </div>
@@ -281,8 +318,8 @@ export default function Saltgrass() {
                 const count = UNITS.filter((u) => u.type === r.key).length;
                 return (
                   <article key={r.key} className="sg-room">
-                    <div className="sg-room-open">
-                      <Plate photo={r.gallery[0]} className="sg-room-plate" />
+                    <div className="sg-room-open" data-clip>
+                      <RoomShow gallery={r.gallery} className="sg-room-plate" />
                       <button className="sg-room-peek" onClick={() => setDrawer(r.key)} aria-label={`${r.name}: photos and floor plan`}>Photos + floor plan</button>
                     </div>
                     <div className="sg-room-body">
@@ -383,7 +420,7 @@ export default function Saltgrass() {
         {/* dining */}
         <section id="dining" className="sg-sec sg-dining">
           <div className="sg-wrap sg-dining-grid">
-            <Plate id="dining" className="sg-dining-plate" />
+            <div className="sg-dining-media" data-clip><Plate id="dining" className="sg-dining-plate" /></div>
             <div data-rv>
               <p className="sg-eyebrow">The Sea Wall Kitchen</p>
               <h2 className="sg-h2">Dinner at eight. Whatever came in on the boats that morning.</h2>
