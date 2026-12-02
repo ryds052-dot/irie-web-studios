@@ -1,70 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Seo from "../../components/Seo";
-import { PHOTOS, NAV, ROOM_GROUPS, OCHI, PERKS, MENU, REVIEWS, STEPS, HOSTS } from "./data";
+import { GROUPS, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, stayTotal, todayIso, unitFree } from "./data";
+import { Icon, Modal, Plate } from "./parts";
+import Calendar from "./Calendar";
+import PropertyPlan from "./PropertyPlan";
+import RoomDrawer from "./RoomDrawer";
+import OchiMap from "./OchiMap";
 import "./saltgrass.css";
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap";
 
-const ALL_ROOMS = ROOM_GROUPS.flatMap((g) => g.rooms);
-
-/* ---------- small pieces ---------- */
-
-function Plate({ id, className = "", caption = true }) {
-  const p = PHOTOS[id];
-  if (p.src) {
-    return (
-      <figure className={`sg-plate ${className}`}>
-        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
-      </figure>
-    );
+// first arrival about three weeks out where the default stay is easy to book:
+// the first room type has a free room and most of the house is open
+function defaultArrive() {
+  let d = addDays(todayIso(), 21);
+  for (let i = 0; i < 60; i++, d = addDays(d, 1)) {
+    if (houseFull(d)) continue;
+    const open = UNITS.filter((u) => unitFree(u.id, d, 4));
+    if (open.length >= 6 && open.some((u) => u.type === ROOM_TYPES[0].key)) return d;
   }
-  return (
-    <figure className={`sg-plate sg-scene-${p.scene} ${className}`} role="img" aria-label={p.alt}>
-      <span className="sg-sky" aria-hidden="true" />
-      <span className="sg-sun" aria-hidden="true" />
-      <span className="sg-ground" aria-hidden="true" />
-      {caption && <figcaption className="sg-plate-cap">Photo · {p.alt}</figcaption>}
-    </figure>
-  );
+  return addDays(todayIso(), 21);
 }
 
-function Icon({ name }) {
-  const common = { width: 28, height: 28, viewBox: "0 0 28 28", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
-  switch (name) {
-    case "car":
-      return (<svg {...common}><path d="M4 17h20v4H4zM6 17l2.5-6h11L22 17" /><circle cx="9" cy="21" r="1.6" /><circle cx="19" cy="21" r="1.6" /></svg>);
-    case "sun":
-      return (<svg {...common}><circle cx="14" cy="15" r="4.5" /><path d="M14 5v3M5 15h3M20 15h3M7.6 8.6l2 2M20.4 8.6l-2 2M3 22h22" /></svg>);
-    case "wave":
-      return (<svg {...common}><path d="M3 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M3 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" /></svg>);
-    default:
-      return (<svg {...common}><path d="M5 20.5 6.3 17A8.5 8.5 0 1 1 9.5 20z" /><path d="M10 12.5h8M10 15.5h5" /></svg>);
-  }
-}
-
-const money = (n) => `US$${n.toLocaleString("en-US")}`;
-
-function todayPlus(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-/* ---------- page ---------- */
+const scrollTo = (id, block = "start") => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block });
 
 export default function Saltgrass() {
   const root = useRef(null);
   const slider = useRef(null);
+  const heroBook = useRef(null);
   const [menu, setMenu] = useState(false);
-  const [tab, setTab] = useState(ROOM_GROUPS[0].key);
+  const [tab, setTab] = useState(GROUPS[0].key);
   const [rev, setRev] = useState(0);
-  const [form, setForm] = useState({ arrive: todayPlus(21), nights: 4, guests: 2, room: ALL_ROOMS[0].name });
+  const [place, setPlace] = useState(0);
+  const [cal, setCal] = useState(false);
+  const [drawer, setDrawer] = useState(null);
+  const [form, setForm] = useState(() => ({ arrive: defaultArrive(), nights: 4, guests: 2, type: ROOM_TYPES[0].key, unit: null }));
   const [sent, setSent] = useState(null);
-  const dialog = useRef(null);
+  const [showBar, setShowBar] = useState(false);
 
-  // own fonts, own page chrome: undo the Irie boot screen and dark body
+  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+
+  // own fonts, own page chrome: drop the Irie boot screen and dark body
   useEffect(() => {
     document.getElementById("boot")?.remove();
     document.documentElement.style.overflow = "";
@@ -74,10 +52,7 @@ export default function Saltgrass() {
     document.head.appendChild(link);
     const prevBg = document.body.style.background;
     document.body.style.background = "#F4EEE4";
-    return () => {
-      link.remove();
-      document.body.style.background = prevBg;
-    };
+    return () => { link.remove(); document.body.style.background = prevBg; };
   }, []);
 
   // scroll reveals
@@ -95,6 +70,15 @@ export default function Saltgrass() {
     return () => io.disconnect();
   }, []);
 
+  // mobile booking bar appears once the hero booking form scrolls away
+  useEffect(() => {
+    const el = heroBook.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // menu: lock scroll, Escape closes
   useEffect(() => {
     document.body.style.overflow = menu ? "hidden" : "";
@@ -103,38 +87,54 @@ export default function Saltgrass() {
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [menu]);
 
+  // a chosen room that becomes booked or too small for new dates is let go
   useEffect(() => {
-    const d = dialog.current;
-    if (!d) return;
-    if (sent && !d.open) d.showModal();
-    if (!sent && d.open) d.close();
-  }, [sent]);
+    if (!form.unit) return;
+    const t = TYPE[UNITS.find((u) => u.id === form.unit).type];
+    if (!unitFree(form.unit, form.arrive, form.nights) || t.sleeps < Number(form.guests)) setForm((f) => ({ ...f, unit: null }));
+  }, [form.unit, form.arrive, form.nights, form.guests]);
 
-  const go = (id) => (e) => {
-    e.preventDefault();
-    setMenu(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const go = (id) => (e) => { e.preventDefault(); setMenu(false); scrollTo(id); };
+  const toBooking = () => { scrollTo("book", "center"); };
 
-  const slide = (dir) => {
+  const closeCal = useCallback(() => setCal(false), []);
+
+  const slideTo = (i) => {
+    setPlace(i);
     const el = slider.current;
-    const card = el.querySelector(".sg-ochi-card");
-    el.scrollBy({ left: dir * (card ? card.offsetWidth + 20 : 320), behavior: "smooth" });
+    const card = el?.children[i];
+    if (card) el.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft), behavior: "smooth" });
+  };
+  const slide = (dir) => slideTo((place + dir + OCHI.length) % OCHI.length);
+
+  const chooseUnit = (id) => {
+    if (!id) return set({ unit: null });
+    set({ unit: id, type: UNITS.find((u) => u.id === id).type });
   };
 
-  const pickRoom = (name) => {
-    setForm((f) => ({ ...f, room: name }));
-    document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const room = TYPE[form.type];
+  const total = stayTotal(room.from, form.arrive, form.nights);
+  const freeOfType = UNITS.filter((u) => u.type === form.type && unitFree(u.id, form.arrive, form.nights));
+  const soldOut = freeOfType.length === 0;
+  const tooSmall = room.sleeps < Number(form.guests);
+  const roomsInTab = ROOM_TYPES.filter((t) => t.group === tab);
+
+  const request = (f) => {
+    const t = TYPE[f.type];
+    const unit = f.unit ?? UNITS.find((u) => u.type === f.type && unitFree(u.id, f.arrive, f.nights))?.id;
+    setCal(false);
+    setSent({
+      ...f, unit, name: t.name,
+      nice: niceDate(f.arrive), out: niceDate(addDays(f.arrive, Number(f.nights))),
+      total: stayTotal(t.from, f.arrive, f.nights),
+    });
   };
-
-  const room = ALL_ROOMS.find((r) => r.name === form.room) ?? ALL_ROOMS[0];
-  const total = room.from * Number(form.nights);
-  const group = ROOM_GROUPS.find((g) => g.key === tab);
-
-  const submit = (e) => {
-    e.preventDefault();
-    const nice = new Date(form.arrive + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    setSent({ ...form, nice, total });
+  const submit = (e) => { e.preventDefault(); request(form); };
+  const bookUnit = (id) => {
+    const f = { ...form, unit: id, type: UNITS.find((u) => u.id === id).type };
+    setForm(f);
+    setDrawer(null);
+    request(f);
   };
 
   return (
@@ -148,10 +148,7 @@ export default function Saltgrass() {
 
       {/* concept ribbon */}
       <div className="sg-ribbon">
-        <p>
-          <span className="sg-dot" aria-hidden="true" />
-          Concept build. Saltgrass House is not a real hotel.
-        </p>
+        <p><span className="sg-dot" aria-hidden="true" />Concept build. Saltgrass House is not a real hotel.</p>
         <Link to="/work">Made by Irie Web Studios →</Link>
       </div>
 
@@ -161,11 +158,9 @@ export default function Saltgrass() {
           Saltgrass<span>House · Ocho Rios</span>
         </a>
         <nav className="sg-nav" aria-label="Sections">
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a>
-          ))}
+          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a>)}
         </nav>
-        <a href="#book" onClick={go("book")} className="sg-btn sg-btn-sm sg-head-cta">Check rates</a>
+        <a href="#book" onClick={(e) => { e.preventDefault(); toBooking(); }} className="sg-btn sg-btn-sm sg-head-cta">Check rates</a>
         <button className="sg-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="sg-menu">
           {menu ? "Close" : "Menu"}
         </button>
@@ -178,7 +173,7 @@ export default function Saltgrass() {
               <small>0{i + 1}</small>{n.label}
             </a>
           ))}
-          <a href="#book" onClick={go("book")} className="sg-btn">Check rates</a>
+          <button onClick={() => { setMenu(false); setTimeout(toBooking, 50); }} className="sg-btn">Check rates</button>
         </div>
       )}
 
@@ -189,40 +184,58 @@ export default function Saltgrass() {
           <div className="sg-hero-shade" aria-hidden="true" />
           <div className="sg-hero-copy">
             <p className="sg-eyebrow sg-light">Twelve rooms · St Ann, Jamaica</p>
-            <h1>
-              A small house<br />on the <em>sea wall</em>,<br />eight minutes from the falls.
-            </h1>
+            <h1>A small house<br />on the <em>sea wall</em>,<br />eight minutes from the falls.</h1>
           </div>
 
-          <form id="book" className="sg-book" onSubmit={submit} aria-label="Check rates">
-            <label className="sg-book-arrive">
-              <span>Arrive</span>
-              <input type="date" required min={todayPlus(1)} value={form.arrive}
-                onChange={(e) => setForm({ ...form, arrive: e.target.value })} />
-            </label>
-            <label>
-              <span>Nights</span>
-              <select value={form.nights} onChange={(e) => setForm({ ...form, nights: e.target.value })}>
-                {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Guests</span>
-              <select value={form.guests} onChange={(e) => setForm({ ...form, guests: e.target.value })}>
-                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <label className="sg-book-room">
-              <span>Room</span>
-              <select value={form.room} onChange={(e) => setForm({ ...form, room: e.target.value })}>
-                {ALL_ROOMS.map((r) => <option key={r.name} value={r.name}>{r.name}, from {money(r.from)}</option>)}
-              </select>
-            </label>
-            <div className="sg-book-go">
-              <p><span>{form.nights} nights from</span><strong>{money(total)}</strong></p>
-              <button type="submit" className="sg-btn">Check rates</button>
-            </div>
-          </form>
+          <div className="sg-book-wrap" ref={heroBook}>
+            {cal && (
+              <Calendar
+                arrive={form.arrive}
+                nights={form.nights}
+                onPick={(d) => { set({ arrive: d }); setCal(false); }}
+                onClose={closeCal}
+              />
+            )}
+            <form id="book" className="sg-book" onSubmit={submit} aria-label="Check rates">
+              <div className="sg-book-f sg-book-arrive">
+                <span id="sg-arrive-l">Arrive</span>
+                <button type="button" data-cal-toggle aria-expanded={cal} aria-labelledby="sg-arrive-l sg-arrive-v" onClick={() => setCal(!cal)}>
+                  <span id="sg-arrive-v">{niceDate(form.arrive, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
+                  <Icon name="cal" size={18} />
+                </button>
+              </div>
+              <label className="sg-book-f">
+                <span>Nights</span>
+                <select value={form.nights} onChange={(e) => set({ nights: Number(e.target.value) })}>
+                  {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="sg-book-f">
+                <span>Guests</span>
+                <select value={form.guests} onChange={(e) => set({ guests: Number(e.target.value) })}>
+                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="sg-book-f sg-book-room">
+                <span>Room{form.unit ? ` · No. ${form.unit}` : ""}</span>
+                <select value={form.type} onChange={(e) => set({ type: e.target.value, unit: null })}>
+                  {ROOM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.name}, from {money(t.from)}</option>)}
+                </select>
+              </label>
+              <div className="sg-book-go">
+                <p aria-live="polite">
+                  <span>{soldOut ? "Fully booked" : tooSmall ? `Sleeps ${room.sleeps} max` : `${form.nights} ${form.nights === 1 ? "night" : "nights"}, total`}</span>
+                  <strong className={soldOut || tooSmall ? "is-off" : ""}>{money(total)}</strong>
+                </p>
+                <button type="submit" className="sg-btn" disabled={soldOut || tooSmall}>Check rates</button>
+              </div>
+            </form>
+            <p className="sg-book-hint">
+              {soldOut
+                ? <>No {room.name} is free for those nights. <button className="sg-link sg-link-light" onClick={() => scrollTo("plan")}>See what is free on the plan →</button></>
+                : <>{freeOfType.length} {room.name}{freeOfType.length === 1 ? " is" : "s are"} free. <button className="sg-link sg-link-light" onClick={() => scrollTo("plan")}>Pick your exact room on the plan →</button></>}
+            </p>
+          </div>
         </section>
 
         {/* intro */}
@@ -254,9 +267,8 @@ export default function Saltgrass() {
                 <h2 className="sg-h2">Pick your side of the house.</h2>
               </div>
               <div className="sg-tabs" role="tablist" aria-label="Room types">
-                {ROOM_GROUPS.map((g) => (
-                  <button key={g.key} role="tab" id={`tab-${g.key}`} aria-selected={tab === g.key}
-                    aria-controls="sg-room-panel" onClick={() => setTab(g.key)}>
+                {GROUPS.map((g) => (
+                  <button key={g.key} role="tab" id={`tab-${g.key}`} aria-selected={tab === g.key} aria-controls="sg-room-panel" onClick={() => setTab(g.key)}>
                     {g.label}
                   </button>
                 ))}
@@ -264,21 +276,54 @@ export default function Saltgrass() {
             </div>
 
             <div id="sg-room-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="sg-room-grid" key={tab}>
-              {group.rooms.map((r) => (
-                <article key={r.name} className="sg-room">
-                  <Plate id={r.photo} className="sg-room-plate" />
-                  <div className="sg-room-body">
-                    <div className="sg-room-top">
-                      <h3>{r.name}</h3>
-                      <p className="sg-rate"><span>from</span>{money(r.from)}<span>/night</span></p>
+              {roomsInTab.map((r) => {
+                const free = UNITS.filter((u) => u.type === r.key && unitFree(u.id, form.arrive, form.nights)).length;
+                const count = UNITS.filter((u) => u.type === r.key).length;
+                return (
+                  <article key={r.key} className="sg-room">
+                    <div className="sg-room-open">
+                      <Plate photo={r.gallery[0]} className="sg-room-plate" />
+                      <button className="sg-room-peek" onClick={() => setDrawer(r.key)} aria-label={`${r.name}: photos and floor plan`}>Photos + floor plan</button>
                     </div>
-                    <p className="sg-room-meta">Sleeps {r.sleeps} · {r.size}</p>
-                    <p className="sg-room-note">{r.note}</p>
-                    <button className="sg-link" onClick={() => pickRoom(r.name)}>Check dates for this room →</button>
-                  </div>
-                </article>
-              ))}
+                    <div className="sg-room-body">
+                      <div className="sg-room-top">
+                        <h3>{r.name}</h3>
+                        <p className="sg-rate"><span>from</span>{money(r.from)}<span>/night</span></p>
+                      </div>
+                      <p className="sg-room-meta">Sleeps {r.sleeps} · {r.size} · <span className={free ? "is-free" : "is-booked"}>{free} of {count} free for your dates</span></p>
+                      <p className="sg-room-note">{r.note}</p>
+                      <div className="sg-room-actions">
+                        <button className="sg-link" onClick={() => setDrawer(r.key)}>View room →</button>
+                        <button className="sg-link" onClick={() => { set({ type: r.key, unit: null }); toBooking(); }}>Check dates →</button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
+          </div>
+        </section>
+
+        {/* property plan */}
+        <section id="plan" className="sg-sec sg-plan-sec">
+          <div className="sg-wrap">
+            <div className="sg-sec-head" data-rv>
+              <div>
+                <p className="sg-eyebrow">Property plan</p>
+                <h2 className="sg-h2">Choose your exact room, not just a category.</h2>
+              </div>
+              <p className="sg-lede sg-plan-lede">Every room on the plan shows whether it is free for your dates. Switch floors, filter by type, and tap a room to see its price.</p>
+            </div>
+            <PropertyPlan
+              arrive={form.arrive}
+              nights={form.nights}
+              guests={form.guests}
+              selected={form.unit}
+              onSelect={chooseUnit}
+              onOpenType={setDrawer}
+              onBook={bookUnit}
+              onChangeDates={() => { toBooking(); setTimeout(() => setCal(true), 450); }}
+            />
           </div>
         </section>
 
@@ -291,21 +336,24 @@ export default function Saltgrass() {
                 <h2 className="sg-h2">The best of St Ann, all within twenty minutes.</h2>
               </div>
               <div className="sg-arrows">
-                <button onClick={() => slide(-1)} aria-label="Previous">←</button>
-                <button onClick={() => slide(1)} aria-label="Next">→</button>
+                <button onClick={() => slide(-1)} aria-label="Previous place">←</button>
+                <button onClick={() => slide(1)} aria-label="Next place">→</button>
               </div>
             </div>
+            <OchiMap active={place} onPick={slideTo} />
           </div>
           <ol className="sg-ochi-track" ref={slider} tabIndex={0} aria-label="Places near the hotel">
             {OCHI.map((o, i) => (
-              <li key={o.name} className="sg-ochi-card">
-                <div className="sg-ochi-top">
-                  <span className="sg-ochi-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="sg-ochi-kind">{o.kind}</span>
-                </div>
-                <h3>{o.name}</h3>
-                <p>{o.line}</p>
-                <p className="sg-ochi-time"><strong>{o.time}</strong> by car</p>
+              <li key={o.name} className={"sg-ochi-card" + (i === place ? " is-on" : "")}>
+                <button className="sg-ochi-hit" onClick={() => setPlace(i)} aria-pressed={i === place}>
+                  <span className="sg-ochi-top">
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    <span>{o.kind}</span>
+                  </span>
+                  <span className="sg-ochi-name">{o.name}</span>
+                  <span className="sg-ochi-line">{o.line}</span>
+                  <span className="sg-ochi-time"><strong>{o.time}</strong> by car · Kemar can drive you</span>
+                </button>
               </li>
             ))}
           </ol>
@@ -343,9 +391,7 @@ export default function Saltgrass() {
                 Delroy cooks a short menu, and it changes with the catch. Guests eat first, and the six tables left over go to whoever messages soonest.
               </p>
               <ul className="sg-menu-list">
-                {MENU.map(([dish, side]) => (
-                  <li key={dish}><span>{dish}</span><em>{side}</em></li>
-                ))}
+                {MENU.map(([dish, side]) => <li key={dish}><span>{dish}</span><em>{side}</em></li>)}
               </ul>
             </div>
           </div>
@@ -362,9 +408,7 @@ export default function Saltgrass() {
             <div className="sg-quote-nav">
               <button onClick={() => setRev((rev - 1 + REVIEWS.length) % REVIEWS.length)} aria-label="Previous review">←</button>
               <div className="sg-dots">
-                {REVIEWS.map((r, i) => (
-                  <button key={r.who} onClick={() => setRev(i)} aria-label={`Review ${i + 1}`} aria-current={i === rev} />
-                ))}
+                {REVIEWS.map((r, i) => <button key={r.who} onClick={() => setRev(i)} aria-label={`Review ${i + 1}`} aria-current={i === rev} />)}
               </div>
               <button onClick={() => setRev((rev + 1) % REVIEWS.length)} aria-label="Next review">→</button>
             </div>
@@ -389,13 +433,10 @@ export default function Saltgrass() {
                 </li>
               ))}
             </ol>
-
             <div className="sg-hosts" data-rv>
               <p className="sg-eyebrow">Who answers</p>
               <ul>
-                {HOSTS.map((h) => (
-                  <li key={h.n}><span className="sg-mono" aria-hidden="true">{h.i}</span><strong>{h.n}</strong><em>{h.r}</em></li>
-                ))}
+                {HOSTS.map((h) => <li key={h.n}><span className="sg-mono" aria-hidden="true">{h.i}</span><strong>{h.n}</strong><em>{h.r}</em></li>)}
               </ul>
             </div>
           </div>
@@ -406,7 +447,7 @@ export default function Saltgrass() {
           <Plate id="intro" className="sg-close-plate" caption={false} />
           <div className="sg-close-copy" data-rv>
             <h2>Come for the falls. <em>Stay for the sea wall.</em></h2>
-            <a href="#book" onClick={go("book")} className="sg-btn sg-btn-light">Check rates</a>
+            <button onClick={toBooking} className="sg-btn sg-btn-light">Check rates</button>
           </div>
         </section>
       </main>
@@ -421,34 +462,50 @@ export default function Saltgrass() {
             {NAV.map((n) => <li key={n.id}><a href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a></li>)}
           </ul>
           <div className="sg-foot-irie">
-            <p>This is a concept site. Saltgrass House, its rooms, prices, staff and reviews are all made up to show what a hotel site can do.</p>
+            <p>This is a concept site. Saltgrass House, its rooms, prices, bookings, staff and reviews are all made up to show what a hotel site can do.</p>
             <Link to="/contact" className="sg-link sg-link-light">Want one for your property? Talk to Irie →</Link>
           </div>
         </div>
       </footer>
 
-      {/* request summary */}
-      <dialog ref={dialog} className="sg-dialog" onClose={() => setSent(null)} aria-labelledby="sg-dlg-t">
+      {/* mobile booking bar */}
+      <div className={"sg-mbar" + (showBar && !menu ? " is-on" : "")} aria-hidden={!showBar}>
+        <p><span>{form.unit ? `Room ${form.unit}` : room.name} · {form.nights}n</span><strong>{money(total)}</strong></p>
+        <button className="sg-btn sg-btn-sm" tabIndex={showBar ? 0 : -1} onClick={toBooking}>Check rates</button>
+      </div>
+
+      <RoomDrawer
+        typeKey={drawer}
+        onClose={() => setDrawer(null)}
+        arrive={form.arrive}
+        nights={form.nights}
+        guests={form.guests}
+        selected={form.unit}
+        onPickUnit={(id) => { chooseUnit(id); setDrawer(null); setTimeout(() => scrollTo("plan"), 60); }}
+      />
+
+      <Modal open={Boolean(sent)} onClose={() => setSent(null)} className="sg-dialog" labelledBy="sg-dlg-t">
         {sent && (
-          <div>
+          <div className="sg-dlg-in">
             <p className="sg-eyebrow">Request ready</p>
-            <h2 id="sg-dlg-t">{sent.room}</h2>
+            <h2 id="sg-dlg-t">{sent.name}{sent.unit ? `, room ${sent.unit}` : ""}</h2>
             <dl className="sg-dlg-list">
               <div><dt>Arrive</dt><dd>{sent.nice}</dd></div>
-              <div><dt>Nights</dt><dd>{sent.nights}</dd></div>
+              <div><dt>Leave</dt><dd>{sent.out}</dd></div>
               <div><dt>Guests</dt><dd>{sent.guests}</dd></div>
-              <div><dt>From</dt><dd>{money(sent.total)}</dd></div>
+              <div><dt>Total</dt><dd>{money(sent.total)}</dd></div>
             </dl>
-            <p className="sg-dlg-note">
-              On a live site, this would arrive in the hotel's WhatsApp as a filled-in message, ready to confirm. Because this is a concept build, nothing has been sent.
-            </p>
+            <div className="sg-dlg-msg" aria-label="Message preview">
+              <p>Hi Saltgrass, I'd like the {sent.name}{sent.unit ? ` (room ${sent.unit})` : ""} from {sent.nice} to {sent.out}, for {sent.guests} {Number(sent.guests) === 1 ? "guest" : "guests"}. Quoted {money(sent.total)}.</p>
+            </div>
+            <p className="sg-dlg-note">On a live site, this message would land in the hotel's WhatsApp, ready to confirm. This is a concept build, so nothing has been sent.</p>
             <div className="sg-dlg-actions">
               <Link to="/contact" className="sg-btn">Get this for your hotel</Link>
               <button className="sg-link" onClick={() => setSent(null)}>Back to the demo</button>
             </div>
           </div>
         )}
-      </dialog>
+      </Modal>
     </div>
   );
 }
