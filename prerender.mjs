@@ -31,6 +31,8 @@ const pages = [
     t: `${s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} - Case Study | Irie Web Studios`,
     d: "How it was built, what changed after launch, and what it cost.",
   })),
+  // concept builds: own look, no Irie boot screen, kept out of search
+  { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | Irie Web Studios", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by Irie Web Studios.", demo: true },
 ];
 
 const head = (o) => {
@@ -61,6 +63,11 @@ for (const o of pages) {
     .replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + url + b)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + url + b)
     .replace("</head>", `${head(o)}</head>`);
+  if (o.demo) {
+    html = html
+      .replace(/<div id="boot"[^>]*>[\s\S]*?<\/div>/, "")
+      .replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
+  }
   const out = o.p === "/" ? "dist/index.html" : path.join("dist", o.p, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);

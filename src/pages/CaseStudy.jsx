@@ -74,10 +74,12 @@ export default function CaseStudy() {
                 ))}
               </ol>
 
-              <figure className="case-quote mt-12">
-                <blockquote>{p.quote[0]}</blockquote>
-                <figcaption>{p.quote[1]} — {p.quote[2]}</figcaption>
-              </figure>
+              {p.quote && (
+                <figure className="case-quote mt-12">
+                  <blockquote>{p.quote[0]}</blockquote>
+                  <figcaption>{p.quote[1]} — {p.quote[2]}</figcaption>
+                </figure>
+              )}
             </div>
           </div>
 
