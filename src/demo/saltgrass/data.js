@@ -1,13 +1,27 @@
 // Saltgrass House is a fictional hotel: a concept build by Irie Web Studios.
 // Every name, price, booking and review below is sample content for the demo.
 
-// Photo slots. Each one renders a designed colour plate until a real photo
-// is added: drop the file in public/demo/saltgrass/ and set src, e.g.
-// hero: { src: "/demo/saltgrass/hero.jpg", ... }
+// Photo slots. With src set, the photo shows; with src null, a designed colour
+// plate (scene) stands in. Photos are from Pixabay under the Pixabay Content
+// License (free use, no attribution required), resized to WebP:
+//   palms-sunset      pixabay.com/photos/bali-palm-trees-sunset-travel-2975787/
+//   infinity-pool     pixabay.com/photos/infinity-pool-pool-swimming-pool-2396808/
+//   dining-terrace    pixabay.com/photos/restaurant-food-table-sea-plant-5521372/
+//   terrace-dusk      pixabay.com/photos/hotel-pool-sea-dusk-water-blue-928937/
+//   balcony-view      pixabay.com/photos/hotel-room-view-curtain-holiday-4465565/
+//   sea-view-table    pixabay.com/photos/indoors-vacation-table-wine-4234071/
+//   sea-gate          pixabay.com/photos/clearwater-villa-ocean-view-barbados-1549550/
+//   garden-pool-room  pixabay.com/photos/manor-house-sri-lanka-hotel-pool-2359884/
+//   water-garden      pixabay.com/photos/pool-resort-tropical-palm-trees-1008338/
+//   garden-sea        pixabay.com/photos/indonesia-resort-private-pool-4889788/
+//   bedroom-luxe      pixabay.com/photos/bed-hotel-luxurious-bedroom-4416515/
+//   suite-lounge      pixabay.com/photos/real-estate-luxury-villa-vacation-4955093/
+//   cottage           pixabay.com/photos/architecture-beach-home-blue-3741907/
+//   cottage-night     pixabay.com/photos/full-moon-night-house-garden-229629/
 export const PHOTOS = {
-  hero: { src: null, scene: "dusk", alt: "The sea wall and pool at dusk" },
-  intro: { src: null, scene: "noon", alt: "The house from the water" },
-  dining: { src: null, scene: "night", alt: "Lantern-lit tables on the sea wall" },
+  hero: { src: "/demo/saltgrass/palms-sunset.webp", scene: "dusk", alt: "Palms and a still pool reflecting a coral sunset" },
+  intro: { src: "/demo/saltgrass/infinity-pool.webp", scene: "noon", alt: "An infinity pool running out to the sea" },
+  dining: { src: "/demo/saltgrass/dining-terrace.webp", scene: "night", alt: "Tables on a stone terrace above the sea" },
 };
 
 export const NAV = [
@@ -38,9 +52,9 @@ export const ROOM_TYPES = [
     amenities: ["Sea-facing balcony", "Rain shower", "Ceiling fan + A/C", "Mini fridge", "Snorkel set", "Blackout shutters"],
     plan: PLAN_KING,
     gallery: [
-      { scene: "noon", alt: "Sea Wall King with shutters open to the water" },
-      { scene: "morning", alt: "Balcony at first light" },
-      { scene: "dusk", alt: "The view at sunset" },
+      { src: "/demo/saltgrass/balcony-view.webp", scene: "noon", alt: "Curtains open onto a balcony and palms" },
+      { src: "/demo/saltgrass/infinity-pool.webp", scene: "morning", alt: "The pool and the sea below the room" },
+      { src: "/demo/saltgrass/terrace-dusk.webp", scene: "dusk", alt: "The terrace at dusk" },
     ],
   },
   {
@@ -49,9 +63,9 @@ export const ROOM_TYPES = [
     amenities: ["Breakfast balcony", "Daybed for a third guest", "Walk-in shower", "Ceiling fan + A/C", "Beach bag + towels", "Mini fridge"],
     plan: PLAN_TWIN,
     gallery: [
-      { scene: "morning", alt: "Sea Wall Twin balcony set for breakfast" },
-      { scene: "noon", alt: "Two beds facing the water" },
-      { scene: "night", alt: "Balcony lanterns at night" },
+      { src: "/demo/saltgrass/sea-view-table.webp", scene: "morning", alt: "A table set by tall windows onto the shore" },
+      { src: "/demo/saltgrass/sea-gate.webp", scene: "noon", alt: "The garden gate on the sea wall" },
+      { src: "/demo/saltgrass/palms-sunset.webp", scene: "night", alt: "Sunset through the palms" },
     ],
   },
   {
@@ -60,9 +74,9 @@ export const ROOM_TYPES = [
     amenities: ["Private patio", "Steps from the pool", "Outdoor shower", "Ceiling fan + A/C", "Hammock", "Coffee kit"],
     plan: PLAN_GARDEN,
     gallery: [
-      { scene: "garden", alt: "Breadfruit Room under the tree" },
-      { scene: "noon", alt: "The pool from the patio" },
-      { scene: "morning", alt: "Morning light through the shutters" },
+      { src: "/demo/saltgrass/garden-pool-room.webp", scene: "garden", alt: "A garden room opening onto the pool" },
+      { src: "/demo/saltgrass/water-garden.webp", scene: "noon", alt: "The water garden under the palms" },
+      { src: "/demo/saltgrass/garden-sea.webp", scene: "morning", alt: "Flowering garden above the sea" },
     ],
   },
   {
@@ -71,9 +85,9 @@ export const ROOM_TYPES = [
     amenities: ["Mahogany four-poster", "Open-air rain shower", "Ceiling fan + A/C", "Reading chair", "Garden patio", "Coffee kit"],
     plan: PLAN_GARDEN,
     gallery: [
-      { scene: "hibiscus", alt: "Hibiscus Room four-poster" },
-      { scene: "garden", alt: "The walled garden" },
-      { scene: "dusk", alt: "Garden at dusk" },
+      { src: "/demo/saltgrass/bedroom-luxe.webp", scene: "hibiscus", alt: "Soft linen, a lamp-lit headboard and a daybed" },
+      { src: "/demo/saltgrass/garden-sea.webp", scene: "garden", alt: "The flowering garden" },
+      { src: "/demo/saltgrass/water-garden.webp", scene: "dusk", alt: "Palms over the water garden" },
     ],
   },
   {
@@ -82,9 +96,9 @@ export const ROOM_TYPES = [
     amenities: ["Wraparound veranda", "Separate lounge", "Soaking tub", "Ceiling fan + A/C", "Espresso machine", "Welcome rum punch"],
     plan: PLAN_SUITE,
     gallery: [
-      { scene: "dusk", alt: "Lookout Suite veranda at sunset" },
-      { scene: "noon", alt: "Lounge opening onto the veranda" },
-      { scene: "night", alt: "Town lights from the top floor" },
+      { src: "/demo/saltgrass/suite-lounge.webp", scene: "dusk", alt: "An open lounge under timber beams beside a private pool" },
+      { src: "/demo/saltgrass/terrace-dusk.webp", scene: "noon", alt: "The view from the top floor at dusk" },
+      { src: "/demo/saltgrass/infinity-pool.webp", scene: "night", alt: "The pool and the open sea" },
     ],
   },
   {
@@ -93,9 +107,9 @@ export const ROOM_TYPES = [
     amenities: ["Two bedrooms", "Kitchenette", "Own garden gate", "Ceiling fans + A/C", "Cot on request", "Porch with rockers"],
     plan: PLAN_COTTAGE,
     gallery: [
-      { scene: "garden", alt: "Family Cottage garden gate" },
-      { scene: "morning", alt: "The porch with rockers" },
-      { scene: "hibiscus", alt: "Path through the hibiscus" },
+      { src: "/demo/saltgrass/cottage.webp", scene: "garden", alt: "A teal cottage with a porch under the palms" },
+      { src: "/demo/saltgrass/cottage-night.webp", scene: "morning", alt: "The cottage garden at night" },
+      { src: "/demo/saltgrass/sea-gate.webp", scene: "hibiscus", alt: "The path to the sea gate" },
     ],
   },
 ];

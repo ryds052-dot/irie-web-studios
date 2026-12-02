@@ -188,7 +188,7 @@
 .sg-hero { position: relative; display: grid; min-height: calc(100svh - 104px); padding: 0 !important; }
 .sg-hero-plate { position: absolute; inset: 0; }
 .sg-hero-plate .sg-sky, .sg-hero-plate .sg-sun, .sg-hero-plate img { animation: sg-drift 22s ease-out both; }
-.sg-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,39,38,0.05) 30%, rgba(13,39,38,0.55) 100%); }
+.sg-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,39,38,0.5) 0%, rgba(13,39,38,0.15) 55%, rgba(13,39,38,0) 80%), linear-gradient(180deg, rgba(13,39,38,0.1) 30%, rgba(13,39,38,0.6) 100%); }
 .sg-hero-copy {
   position: relative; z-index: 2; align-self: end;
   padding: 120px 20px 32px; color: #fbf8f2;
