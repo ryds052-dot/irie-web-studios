@@ -48,6 +48,25 @@ export const PROJECTS = [
     quote: ["The queue does not wait for a slow page.", "Misir Ramberran", "Founder"],
     href: "https://trini-yaad.vercel.app/",
   },
+  {
+    slug: "saltgrass-house",
+    index: "03",
+    status: "CONCEPT BUILD",
+    title: "Saltgrass House",
+    sector: "Boutique hotel / Ocho Rios",
+    year: "2026",
+    outcome: "Dates, room and price in one bar. The request lands in WhatsApp.",
+    brief:
+      "A twelve-room hotel on the sea wall in Ocho Rios, made up to show what a small property can do without a booking engine. Guests want three things before they message: what the room looks like, what it costs for their dates, and how far it is from the falls. The site had to answer all three before anyone scrolls.",
+    approach: [
+      "Dates, nights, guests and room sit in one bar over the hero, with the price for the stay updating as you choose.",
+      "Rooms are grouped by side of the house, sea wall, garden or suites, and every card sends you straight back to the booking bar with that room picked.",
+      "No booking engine and no commission: the finished request becomes a WhatsApp message to the front desk.",
+    ],
+    stack: ["React", "Tailwind CSS", "Vercel", "WhatsApp handoff"],
+    results: [["12", "Rooms"], ["1", "Booking bar"], ["0", "OTA commission"]],
+    href: "/demo/saltgrass",
+  },
 ];
 
 export const getProject = (slug) => PROJECTS.find((p) => p.slug === slug);

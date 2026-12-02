@@ -7,7 +7,7 @@ export default function WorkIndex() {
     <>
       <Seo
         title="Web Design Portfolio Jamaica - Selected Work | Irie Web Studios"
-        description="Two preview builds with the brief, the approach and the result. Private land viewings and WhatsApp ordering from Kingston, Jamaica."
+        description="Preview builds with the brief, the approach and the result. Private land viewings, WhatsApp ordering and a boutique hotel, built in Kingston, Jamaica."
         path="/work"
       />
 
@@ -15,10 +15,10 @@ export default function WorkIndex() {
         <div className="wrap">
           <p className="label">Selected work</p>
           <h1 className="display mt-4">
-            Built in Kingston, <span className="gold">click through both.</span>
+            Built in Kingston, <span className="gold">click through them.</span>
           </h1>
           <p className="lede mt-6">
-            Two concept builds, both clickable. Open one and use it like a customer would. Each has the brief, the approach and what changed.
+            Three concept builds, all clickable. Open one and use it like a customer would. Each has the brief, the approach and what changed.
           </p>
 
           <div className="mt-14">
