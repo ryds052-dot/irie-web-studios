@@ -2,13 +2,12 @@
 // Every name, price, booking and review below is sample content for the demo.
 
 // Photo slots. With src set, the photo shows; with src null, a designed colour
-// plate (scene) stands in. Photos are from Pixabay under the Pixabay Content
+// plate (scene) stands in. house-dusk*, sea-wall-dinner, four-poster and
+// teal-cottage were generated for this demo with Higgsfield. The rest are from Pixabay under the Pixabay Content
 // License (free use, no attribution required), resized to WebP:
 //   palms-sunset      pixabay.com/photos/bali-palm-trees-sunset-travel-2975787/
 //   infinity-pool     pixabay.com/photos/infinity-pool-pool-swimming-pool-2396808/
-//   dining-terrace    pixabay.com/photos/restaurant-food-table-sea-plant-5521372/
 //   terrace-dusk      pixabay.com/photos/hotel-pool-sea-dusk-water-blue-928937/
-//   balcony-view      pixabay.com/photos/hotel-room-view-curtain-holiday-4465565/
 //   sea-view-table    pixabay.com/photos/indoors-vacation-table-wine-4234071/
 //   sea-gate          pixabay.com/photos/clearwater-villa-ocean-view-barbados-1549550/
 //   garden-pool-room  pixabay.com/photos/manor-house-sri-lanka-hotel-pool-2359884/
@@ -16,12 +15,11 @@
 //   garden-sea        pixabay.com/photos/indonesia-resort-private-pool-4889788/
 //   bedroom-luxe      pixabay.com/photos/bed-hotel-luxurious-bedroom-4416515/
 //   suite-lounge      pixabay.com/photos/real-estate-luxury-villa-vacation-4955093/
-//   cottage           pixabay.com/photos/architecture-beach-home-blue-3741907/
 //   cottage-night     pixabay.com/photos/full-moon-night-house-garden-229629/
 export const PHOTOS = {
-  hero: { src: "/demo/saltgrass/palms-sunset.webp", scene: "dusk", alt: "Palms and a still pool reflecting a coral sunset" },
-  intro: { src: "/demo/saltgrass/infinity-pool.webp", scene: "noon", alt: "An infinity pool running out to the sea" },
-  dining: { src: "/demo/saltgrass/dining-terrace.webp", scene: "night", alt: "Tables on a stone terrace above the sea" },
+  hero: { src: "/demo/saltgrass/house-dusk-hero.webp", scene: "dusk", alt: "The white house on the sea wall at dusk, its pool holding the sunset" },
+  intro: { src: "/demo/saltgrass/house-dusk.webp", scene: "dusk", alt: "Saltgrass House on the sea wall at dusk" },
+  dining: { src: "/demo/saltgrass/sea-wall-dinner.webp", scene: "night", alt: "Lantern-lit tables along the sea wall, escovitch fish on the nearest" },
 };
 
 export const NAV = [
@@ -52,7 +50,7 @@ export const ROOM_TYPES = [
     amenities: ["Sea-facing balcony", "Rain shower", "Ceiling fan + A/C", "Mini fridge", "Snorkel set", "Blackout shutters"],
     plan: PLAN_KING,
     gallery: [
-      { src: "/demo/saltgrass/balcony-view.webp", scene: "noon", alt: "Curtains open onto a balcony and palms" },
+      { src: "/demo/saltgrass/four-poster.webp", scene: "noon", alt: "A mahogany four-poster with shutters folded open to the sea" },
       { src: "/demo/saltgrass/infinity-pool.webp", scene: "morning", alt: "The pool and the sea below the room" },
       { src: "/demo/saltgrass/terrace-dusk.webp", scene: "dusk", alt: "The terrace at dusk" },
     ],
@@ -107,7 +105,7 @@ export const ROOM_TYPES = [
     amenities: ["Two bedrooms", "Kitchenette", "Own garden gate", "Ceiling fans + A/C", "Cot on request", "Porch with rockers"],
     plan: PLAN_COTTAGE,
     gallery: [
-      { src: "/demo/saltgrass/cottage.webp", scene: "garden", alt: "A teal cottage with a porch under the palms" },
+      { src: "/demo/saltgrass/teal-cottage.webp", scene: "garden", alt: "The teal cottage porch with two rockers under the breadfruit tree" },
       { src: "/demo/saltgrass/cottage-night.webp", scene: "morning", alt: "The cottage garden at night" },
       { src: "/demo/saltgrass/sea-gate.webp", scene: "hibiscus", alt: "The path to the sea gate" },
     ],

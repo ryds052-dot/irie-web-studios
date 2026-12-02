@@ -476,8 +476,9 @@
 .sg-seg button, .sg-chips button { min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--sg-ink-2); transition: background 0.2s, color 0.2s; }
 .sg-seg button[aria-pressed="true"] { background: var(--sg-ink); color: var(--sg-paper); }
 .sg-chips button[aria-pressed="true"] { background: var(--sg-coral); color: #fff; }
-.sg-plan-grid { display: grid; gap: 16px; }
-@media (min-width: 1024px) { .sg-plan-grid { grid-template-columns: 1fr 340px; align-items: start; } }
+.sg-plan-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.sg-plan-grid > * { min-width: 0; }
+@media (min-width: 1024px) { .sg-plan-grid { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } }
 .sg-plan-canvas { padding: 16px; border-radius: 20px; background: var(--sg-paper); }
 .sg-plan-dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px !important; font-size: 13px; color: var(--sg-ink-2); }
 .sg-plan-dates strong { color: var(--sg-ink); }
@@ -620,3 +621,14 @@
 @media (max-width: 719px) {
   .sg-cal { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-height: 86vh; overflow-y: auto; z-index: 90; padding: 16px; box-shadow: 0 -20px 60px -10px rgba(13,39,38,0.45), 0 0 0 100vmax rgba(13,39,38,0.35); }
 }
+
+/* Touch targets: small inline links get a 44px hit area on touch screens */
+@media (pointer: coarse) {
+  .sg .sg-book-hint .sg-link,
+  .sg .sg-plan-dates .sg-link { min-height: 44px; }
+  .sg .sg-ribbon a { display: inline-flex; align-items: center; min-height: 44px; }
+  .sg .sg-foot ul a { min-height: 44px; }
+}
+
+/* Keep the house in frame when the hero crops to a tall phone screen */
+@media (max-width: 719px) { .sg .sg-hero-plate img { object-position: 68% 50%; } }
