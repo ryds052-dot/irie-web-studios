@@ -33,6 +33,7 @@ const pages = [
   })),
   // concept builds: own look, no Irie boot screen, kept out of search
   { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | Irie Web Studios", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by Irie Web Studios.", demo: true },
+  { p: "/demo/seven-mile", t: "Seven Mile Dive Co., Negril - Concept Dive Shop Site | Irie Web Studios", d: "A concept build for a dive shop on Seven Mile Beach, Negril, Jamaica. Scroll down the reef, pick a site, price the trip. Designed and built by Irie Web Studios.", demo: true },
 ];
 
 const head = (o) => {
