@@ -350,3 +350,8 @@
   }
 }
 @keyframes ew-band-drift { 0% { transform: translateY(-7%); } 100% { transform: translateY(7%); } }
+
+/* Live form: spam trap and send-failure alert */
+.ew-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ew-form-alert { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--ew-radius); background: rgba(240,163,74,.16); box-shadow: inset 3px 0 0 var(--color-glow); font-size: .95rem; line-height: 1.45; }
+.ew-form-alert a { text-decoration: underline; text-underline-offset: 3px; }

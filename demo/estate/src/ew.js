@@ -403,7 +403,10 @@
     var tot = $('[data-ew-q="total"]');
     if (tot) retick(tot, "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
     setText($("[data-ew-summary]"), "A viewing in " + MONTHS[cur.month - 1] + ", for " + WORDS[people - 1] + ", " +
-      AWORD[a] + ". This form is a demonstration and sends nothing. Or call +1 876 520 6119.");
+      AWORD[a] + ". Or call +1 876 520 6119.");
+    var hf = function (n, v) { var el = document.querySelector('.ew-hold-form input[name="' + n + '"]'); if (el) el.value = v; };
+    hf("month", MONTHS[cur.month - 1]); hf("party", String(people)); hf("size", ACRES[a]);
+    hf("indicative", "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
   }
   function setPeople(n) {
     people = clamp(n, 1, MAXP);
@@ -440,20 +443,21 @@
     if (input.name === "name") return err(input, v ? "" : "Tell us who is coming.");
     if (input.name === "email") return err(input, !v ? "We need an email for the parcel plans." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "That email does not look right.");
     if (input.name === "note") return err(input, input.value.length > 280 ? "Keep it to 280 characters." : "");
+    if (input.name === "phone") return err(input, !v ? "A number for WhatsApp or a call." : /^[+()\d][\d\s().-]{5,24}$/.test(v) ? "" : "That number does not look right.");
     return true;
   }
   note.addEventListener("input", function () {
     hint.textContent = note.value.length + " / 280";
     if (note.closest(".ew-field").getAttribute("data-invalid") === "true") check(note);
   });
-  $$("input, textarea", form).forEach(function (i) {
+  $$(".ew-field input, .ew-field textarea", form).forEach(function (i) {
     i.addEventListener("blur", function () { if (i.value) check(i); });
     i.addEventListener("input", function () { if (i.closest(".ew-field").getAttribute("data-invalid") === "true") check(i); });
   });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (submit.getAttribute("data-busy") === "true") return;
-    var bad = $$("input, textarea", form).filter(function (i) { return !check(i); });
+    var bad = $$(".ew-field input, .ew-field textarea", form).filter(function (i) { return !check(i); });
     if (bad.length) {
       shake = shake === "a" ? "b" : "a";
       if (!RM) fields.setAttribute("data-shake", shake);
@@ -462,9 +466,20 @@
     }
     submit.setAttribute("data-busy", "true");
     submit.setAttribute("aria-disabled", "true");
-    setTimeout(function () {
-      submit.setAttribute("data-busy", "false");
-      submit.removeAttribute("aria-disabled");
+    var alertEl = $(".ew-form-alert");
+    alertEl.hidden = true;
+    var done = function () { submit.setAttribute("data-busy", "false"); submit.removeAttribute("aria-disabled"); };
+    var fail = function () {
+      done();
+      alertEl.innerHTML = 'That did not go through. Please try again, or call or WhatsApp <a href="tel:+18765206119">+1 876 520 6119</a>.';
+      alertEl.hidden = false;
+    };
+    var ctl = "AbortController" in w ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(to); if (!r.ok) throw new Error(String(r.status)); return r; })
+      .then(function () {
+      done();
       var name = $("#ew-name").value.trim(), first = name.split(/\s+/)[0];
       var ref = "EF-" + fnv(name.toLowerCase() + "|" + $("#ew-email").value.trim().toLowerCase() + "|" + cur.month + "|" + people);
       var acre = ACRES[walkChoice()];
@@ -474,11 +489,11 @@
         '<p class="ew-post">Viewing reference</p><p class="ew-tag-ref"></p>' +
         '<p class="ew-tag-stay"></p><span class="ew-tag-stamp" aria-hidden="true">Noted</span></div>' +
         '<h3 class="ew-display ew-tag-title"></h3>' +
-        '<p class="ew-tag-copy">In a real request the farm would send the masterplan and parcel drawings and set a viewing date. This demonstration has sent nothing and stored nothing.</p>' +
+        '<p class="ew-tag-copy">Your request is with the farm. The masterplan and parcel sheet follow by email, and we will be in touch on WhatsApp to set a viewing date.</p>' +
         '<button type="button" class="ew-link">Change the details</button>';
       $(".ew-tag-ref", tag).textContent = ref;
       $(".ew-tag-stay", tag).textContent = MONTHS[cur.month - 1].slice(0, 3) + " · " + people + (people === 1 ? " person" : " people") + " · " + acre.replace(" acre", " ac");
-      $(".ew-tag-title", tag).textContent = "Received, " + first + ". The plan goes out today.";
+      $(".ew-tag-title", tag).textContent = "Received, " + first + ". The plan is on its way.";
       $("button", tag).addEventListener("click", function () {
         hold.setAttribute("data-state", "idle");
         tag.hidden = true;
@@ -487,7 +502,8 @@
       hold.setAttribute("data-state", "success");
       tag.hidden = false;
       tag.focus({ preventScroll: true });
-    }, 900);
+      form.reset(); summary();
+    }).catch(function () { clearTimeout(to); fail(); });
   });
   fields.addEventListener("animationend", function () { fields.removeAttribute("data-shake"); });
 
