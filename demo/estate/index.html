@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en-JM">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mount Quiet, St Mary - Private Estate Preview | Irie Web Studios concept</title>
+<meta name="description" content="A concept preview page for a private, pre-development estate in the St Mary hills, Jamaica. Placeholder content. Designed and built by Irie Web Studios.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#14170f">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<!-- Load order: 1 HTML + critical CSS (inline, below) · 2 poster · 3 type · 4 video · 5 everything else.
+     The poster ships inside the HTML as a 7 kB AVIF (media/estate-poster-1280-lite.avif, base64) because a second
+     request cannot land under 2.5 s on Slow 3G (2 s RTT each). The sharp 26 kB AVIF replaces it once type is in. -->
+<style>
+@font-face{font-family:"Fraunces Display";src:url(/demo/estate/fonts/fraunces-display.woff2) format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/demo/estate/fonts/instrument-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/demo/estate/fonts/instrument-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --paper:#eeeae1;--ink:#14170f;--mute:#575a50;--rule:rgba(20,23,15,.24);
+  --accent:#a3431b;
+  --m:clamp(20px,5.5vw,96px);--gap:clamp(16px,2vw,32px);
+  --display:Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.f{--display:"Fraunces Display",Georgia,"Times New Roman",serif;--sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);font-feature-settings:"lnum" 1}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}
+ol{list-style:none}
+:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:var(--m);top:12px;z-index:9;background:var(--paper);padding:8px 12px}
+.label{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.rule{border:0;border-top:1px solid var(--rule);margin:0}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--m)}
+
+/* ---------- hero: the poster is the LCP element ---------- */
+.hero{position:relative;height:calc(100vh - 48px);height:calc(100svh - 48px);min-height:520px;overflow:hidden;background:#1b2118;color:var(--paper)}
+.hero-media,.hero-media::before,.poster,.hero-video{position:absolute;inset:0;width:100%;height:100%}
+/* blurred 102-byte frame paints with the HTML, the sharp AVIF replaces it on decode */
+.hero-media::before{content:"";background:url(data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQBACdASogABIAPu1iqU2ppaQvMAgB4B2JZwDPZB6Gkq/hJJObNgLiAADKqa3FKWaUYZVVUP7Pyj/54EYZHdNAwi0CIsIslx5X6W1BPEQAAAAA) center/cover;filter:blur(18px);transform:scale(1.08)}
+.poster,.hero-video{object-fit:cover;object-position:56% 50%}
+.hero-video{opacity:0;transition:opacity .4s linear}
+.hero-video.on{opacity:1}
+.hero-top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--m);z-index:2}
+.mark{font:400 22px/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+.hero-top nav{display:flex;align-items:center;gap:28px}
+.hero-top nav a{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.sound{appearance:none;background:none;border:0;border-left:1px solid rgba(238,234,225,.4);color:inherit;padding:6px 0 6px 18px;font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.sound[hidden]{display:none}
+.sound i{display:inline-block;width:14px;height:10px;background:linear-gradient(currentColor,currentColor) 0 100%/2px 30% no-repeat,linear-gradient(currentColor,currentColor) 4px 100%/2px 60% no-repeat,linear-gradient(currentColor,currentColor) 8px 100%/2px 100% no-repeat,linear-gradient(currentColor,currentColor) 12px 100%/2px 45% no-repeat;opacity:.45}
+.sound[aria-pressed="true"] i{opacity:1}
+.hero-copy{position:absolute;left:var(--m);right:var(--m);bottom:clamp(36px,9vh,104px);z-index:2}
+h1{font:330 clamp(38px,7.4vw,136px)/.94 var(--display);letter-spacing:-.025em;max-width:11.5em}
+h1 span{display:block;white-space:nowrap}
+
+/* ---------- the land ---------- */
+.land{padding-block:clamp(96px,16vw,232px) clamp(72px,10vw,160px);row-gap:56px}
+.land .label{grid-column:1/4;padding-top:.6em}
+.lead{grid-column:4/12;font:330 clamp(28px,3.4vw,54px)/1.12 var(--display);letter-spacing:-.015em}
+.facts{grid-column:4/13;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gap);border-top:1px solid var(--rule)}
+.facts div{display:grid;grid-template-columns:9em 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0}
+
+/* ---------- mechanic 1: season ruler ---------- */
+.season{position:relative;height:340vh;border-top:1px solid var(--rule)}
+.season-in{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(28px,5vh,56px);overflow:hidden}
+.season-head{align-items:end;row-gap:16px}
+.season-head .label{grid-column:1/4}
+.season-head h2{grid-column:4/10;text-wrap:balance;font:330 clamp(30px,3.6vw,58px)/1.05 var(--display);letter-spacing:-.015em}
+.season-head p{grid-column:10/13;color:var(--mute)}
+.ruler-wrap{padding-inline:var(--m);overflow:hidden}
+.track{position:relative;transition:transform .32s cubic-bezier(.3,.7,.2,1)}
+.ruler{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(5,26px) 44px repeat(5,26px);row-gap:6px;position:relative}
+.bar{position:relative;font:500 13px/26px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:clip;padding:0 8px;transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.7,.2,1),background-color .25s,color .25s,border-color .25s;border-radius:1px}
+.bar.p{background:var(--ink);color:var(--paper)}
+.bar.h{border:1px solid var(--ink);line-height:24px}
+.bar.cont{padding-left:8px}
+.bar.cont::before{content:"\2192\00a0"}
+.bar.now.p{background:var(--accent)}
+.bar.now.h{border-color:var(--accent);color:var(--accent)}
+.armed .bar{transform:scaleX(0)}
+.armed .bar.in{transform:none}
+.axis{grid-column:1/-1;position:relative;height:44px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.axis span{position:relative;z-index:1;font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;padding-top:14px;color:var(--mute);transition:color .25s}
+.axis span>b{background:var(--paper);padding:0 4px;font:inherit}
+.axis span::before{content:"";position:absolute;left:50%;top:-1px;height:8px;border-left:1px solid var(--ink)}
+.axis span.now{color:var(--accent)}
+.playhead{position:absolute;top:-12px;bottom:-12px;width:0;border-left:1px solid var(--accent);left:calc((var(--mi,0) + .5) / 12 * 100%);transition:left .32s cubic-bezier(.3,.7,.2,1);pointer-events:none;display:none}
+.has-js .playhead{display:block}
+.readout{grid-column:4/13;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap);border-top:1px solid var(--rule);padding-top:16px;min-height:5.2em}
+.readout b{display:block;font:330 clamp(26px,2.6vw,40px)/1.1 var(--display);letter-spacing:-.01em;font-weight:330}
+.readout .label{color:var(--mute);display:block;margin-bottom:6px}
+
+/* ---------- mechanic 2: trail walk ---------- */
+.walk{position:relative;border-top:1px solid var(--rule)}
+.walk-head{padding-block:clamp(96px,12vw,176px) clamp(48px,6vw,96px)}
+.walk-head .label{grid-column:1/4}
+.walk-head h2{grid-column:4/11;font:330 clamp(30px,3.6vw,58px)/1.05 var(--display);letter-spacing:-.015em}
+.wp{height:140vh}                         /* 100vh frame + ~40vh pinned hold */
+.wp-in{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--m);align-items:end;padding-block:7vh;background:var(--paper)}
+.wp figure{margin:0;grid-column:1/8;height:100%;position:relative;overflow:hidden;background:#3a4733}
+.wp img{width:100%;height:100%;object-fit:cover}
+.wp-copy{grid-column:9/13;display:flex;flex-direction:column;gap:18px;padding-bottom:4px}
+.wp-copy .label{display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.wp-copy h3{font:330 clamp(32px,3.4vw,56px)/1 var(--display);letter-spacing:-.015em}
+.wp-copy p{max-width:30em}
+.route{position:absolute;top:0;bottom:0;left:calc(var(--m) / 2);width:0;border-left:1px solid var(--rule);pointer-events:none}
+.route::after{content:"";position:absolute;left:-1px;top:0;width:1px;height:100%;background:var(--accent);transform-origin:0 0;transform:scaleY(var(--walk,0))}
+
+/* ---------- viewings ---------- */
+.view{padding-block:clamp(96px,14vw,208px);row-gap:48px;border-top:1px solid var(--rule)}
+.view .label{grid-column:1/4;padding-top:.6em}
+.view h2{grid-column:4/11;font:330 clamp(34px,4.6vw,76px)/1.02 var(--display);letter-spacing:-.02em}
+.view .intro{grid-column:4/9;color:var(--ink)}
+form{grid-column:4/12;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap);row-gap:28px;align-items:end}
+label{display:flex;flex-direction:column;gap:10px}
+label span{font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+input,select{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:10px 0;width:100%;min-height:48px;appearance:none}
+select{background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) calc(100% - 6px) 52%/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) 100% 52%/5px 5px no-repeat;padding-right:20px}
+input:focus,select:focus{outline:0;border-bottom-color:var(--accent)}
+input[aria-invalid="true"]{border-bottom-color:var(--accent)}
+.send{grid-column:1/-1;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+button.go{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:18px 28px;min-height:52px;border-radius:0;cursor:pointer}
+button.go:hover{background:var(--accent);border-color:var(--accent)}
+.msg{color:var(--mute);min-height:1.5em}
+.msg.ok{color:var(--ink)}
+
+footer{padding-block:48px 56px;row-gap:16px;border-top:1px solid var(--rule);color:var(--mute);font-size:15px}
+footer p{grid-column:4/12}
+footer .label{grid-column:1/4;color:var(--ink)}
+
+/* ---------- small screens: trail walk degrades to stacked stills; ruler row snaps under a centred playhead ---------- */
+@media (max-width:820px){
+  .grid>*{grid-column:1/-1 !important}
+  .land{row-gap:28px}
+  .facts{grid-template-columns:1fr}
+  .facts div{grid-template-columns:7.5em 1fr}
+  .season-head h2{margin-bottom:4px}
+  .ruler-wrap{padding-inline:0}
+  .track{width:calc(12 * 88px);margin-left:calc(50vw - 44px - (var(--mi,0) * 88px));transform:none;transition:margin-left .32s cubic-bezier(.3,.7,.2,1)}
+  .readout{grid-template-columns:1fr 1fr;row-gap:12px}
+  .readout>div:first-child{grid-column:1/-1}
+  .wp{height:auto}
+  .wp-in{position:static;height:auto;display:block;padding-block:0 72px}
+  .wp figure{aspect-ratio:4/5;height:auto}
+  .wp-copy{padding-top:24px}
+  .route{display:none}
+  form{grid-template-columns:1fr}
+  .hero-top nav a{display:none}
+  h1{font-size:11.4vw}
+}
+/* reduced motion: bars static, playhead fixed on today, no stagger; trail walk = the mobile version */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  .season{height:auto}
+  .season-in{position:static;height:auto;padding-block:clamp(96px,12vw,176px)}
+  .armed .bar{transform:none}
+  .wp{height:auto}
+  .wp-in{position:static;height:auto;display:grid;align-items:start;padding-block:0 96px}
+  .wp figure{aspect-ratio:4/5;height:auto}
+  .route{display:none}
+  .hero-video{display:none}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:820px){.wp-in{display:block;padding-block:0 72px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#viewings">Skip to viewings</a>
+
+<header class="hero" id="top">
+  <div class="hero-media" id="hero-media">
+    <img class="poster" id="poster" data-sharp="/demo/estate/media/estate-poster-1280.avif" src="data:image/avif;base64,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" width="1280" height="720" alt="Aerial view over the ridge toward the estate gate, early morning" fetchpriority="high" onload="document.documentElement.classList.add('f')" onerror="document.documentElement.classList.add('f')">
+  </div>
+  <div class="hero-top">
+    <a class="mark" href="#top" aria-label="Mount Quiet, top of page">Mount Quiet</a>
+    <nav aria-label="Page">
+      <a href="#season">Seasons</a>
+      <a href="#walk">The walk</a>
+      <a href="#viewings">Viewings</a>
+      <button class="sound" id="sound" type="button" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Sound off</span></button>
+    </nav>
+  </div>
+  <div class="hero-copy">
+    <h1><span>212 acres,</span><span>St Mary hills,</span><span>shown in person.</span></h1>
+  </div>
+</header>
+
+<main>
+  <section class="grid land" aria-labelledby="land-l">
+    <p class="label" id="land-l">The land</p>
+    <p class="lead">Pre-development land on a limestone ridge, 160 to 410 metres up, eleven kilometres inland from Port Maria.</p>
+    <dl class="facts">
+      <div><dt>Area</dt><dd class="num">212 acres in four parcels</dd></div>
+      <div><dt>Elevation</dt><dd class="num">160 m at the gate, 410 m at the ridge</dd></div>
+      <div><dt>Title</dt><dd>Registered. One family since 1961.</dd></div>
+      <div><dt>Water</dt><dd>Two springs. Seasonal river on the east line.</dd></div>
+      <div><dt>Access</dt><dd class="num">Private track, 1.6 km, unpaved</dd></div>
+      <div><dt>Planning</dt><dd>No applications filed. Agricultural use.</dd></div>
+      <div><dt>Listing</dt><dd>None. Not on the open market.</dd></div>
+      <div><dt>Viewings</dt><dd>Tuesday to Saturday, with the owner&rsquo;s agent</dd></div>
+    </dl>
+  </section>
+
+  <section class="season" id="season" aria-labelledby="season-h">
+    <div class="season-in">
+      <div class="grid season-head">
+        <p class="label">Seasons</p>
+        <h2 id="season-h">What the ridge grows, month by month.</h2>
+        <p>Planting above the line. Harvest below it. Current month in red earth.</p>
+      </div>
+      <div class="ruler-wrap">
+        <div class="track" id="track">
+          <div class="ruler" id="ruler" role="img" aria-label="Crop calendar. Coffee: plant May to July, harvest August to March. Cocoa: plant May to June, harvest October to March. Pimento: plant June to July, harvest July to September. Ginger: plant March to April, harvest December to February. Yellow yam: plant February to April, harvest November to February.">
+            <!-- planting, above the line (top row is the last crop so names stack toward the line) -->
+            <span class="bar p" data-m="1-3"   style="grid-area:1/2/2/5">Yellow yam</span>
+            <span class="bar p" data-m="2-3"   style="grid-area:2/3/3/5">Ginger</span>
+            <span class="bar p" data-m="5-6"   style="grid-area:3/6/4/8">Pimento</span>
+            <span class="bar p" data-m="4-5"   style="grid-area:4/5/5/7">Cocoa</span>
+            <span class="bar p" data-m="4-6"   style="grid-area:5/5/6/8">Coffee</span>
+            <div class="axis" style="grid-row:6" aria-hidden="true">
+              <span><b>Jan</b></span><span><b>Feb</b></span><span><b>Mar</b></span><span><b>Apr</b></span><span><b>May</b></span><span><b>Jun</b></span><span><b>Jul</b></span><span><b>Aug</b></span><span><b>Sep</b></span><span><b>Oct</b></span><span><b>Nov</b></span><span><b>Dec</b></span>
+            </div>
+            <!-- harvest, below the line, same crop order mirrored; wrapping spans split at December -->
+            <span class="bar h" data-m="7-11"  style="grid-area:7/8/8/13">Coffee</span>
+            <span class="bar h cont" data-m="0-2" style="grid-area:7/1/8/4">Coffee</span>
+            <span class="bar h" data-m="9-11"  style="grid-area:8/10/9/13">Cocoa</span>
+            <span class="bar h cont" data-m="0-2" style="grid-area:8/1/9/4">Cocoa</span>
+            <span class="bar h" data-m="6-8"   style="grid-area:9/7/10/10">Pimento</span>
+            <span class="bar h" data-m="11-11" style="grid-area:10/12/11/13">Ginger</span>
+            <span class="bar h cont" data-m="0-1" style="grid-area:10/1/11/3">Ginger</span>
+            <span class="bar h" data-m="10-11" style="grid-area:11/11/12/13">Yellow yam</span>
+            <span class="bar h cont" data-m="0-1" style="grid-area:11/1/12/3">Yellow yam</span>
+            <i class="playhead" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="readout" id="readout" aria-live="off">
+          <div><span class="label">Month</span><b id="ro-m">&nbsp;</b></div>
+          <div><span class="label">Planting</span><span id="ro-p">&nbsp;</span></div>
+          <div><span class="label">Harvest</span><span id="ro-h">&nbsp;</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="walk" id="walk" aria-labelledby="walk-h">
+    <i class="route" aria-hidden="true"></i>
+    <div class="grid walk-head">
+      <p class="label">The walk in</p>
+      <h2 id="walk-h">Ridge to gate, 1.6 kilometres, 230 metres down.</h2>
+    </div>
+    <ol>
+      <li class="wp"><div class="wp-in">
+        <figure><img data-src="/demo/estate/media/trail-1-800.avif" data-srcset="/demo/estate/media/trail-1-800.avif 800w, /demo/estate/media/trail-1-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" decoding="async" alt="Aerial still from the ridge, the track below and the gate on the far crest"><noscript><img src="/demo/estate/media/trail-1-800.avif" srcset="/demo/estate/media/trail-1-800.avif 800w, /demo/estate/media/trail-1-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" loading="lazy" decoding="async" alt="Aerial still from the ridge, the track below and the gate on the far crest"></noscript></figure>
+        <div class="wp-copy"><p class="label num"><span>01</span><span>410 m</span></p><h3>The ridge</h3><p>Highest point on the title. The sea shows to the north on clear mornings, usually before ten. No roofs in the sightline.</p></div>
+      </div></li>
+      <li class="wp"><div class="wp-in">
+        <figure><img data-src="/demo/estate/media/trail-2-800.avif" data-srcset="/demo/estate/media/trail-2-800.avif 800w, /demo/estate/media/trail-2-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" decoding="async" alt="Aerial still over the mid-slope, the red-dirt track running toward the gate"><noscript><img src="/demo/estate/media/trail-2-800.avif" srcset="/demo/estate/media/trail-2-800.avif 800w, /demo/estate/media/trail-2-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" loading="lazy" decoding="async" alt="Aerial still over the mid-slope, the red-dirt track running toward the gate"></noscript></figure>
+        <div class="wp-copy"><p class="label num"><span>02</span><span>290 m</span></p><h3>Coffee terraces</h3><p>Eleven terraces cut in the 1960s, last picked in 2019. Dry-stone walls standing on nine of them.</p></div>
+      </div></li>
+      <li class="wp"><div class="wp-in">
+        <figure><img data-src="/demo/estate/media/trail-3-800.avif" data-srcset="/demo/estate/media/trail-3-800.avif 800w, /demo/estate/media/trail-3-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" decoding="async" alt="Aerial still at the gate: two limestone posts and an iron gate where the track ends"><noscript><img src="/demo/estate/media/trail-3-800.avif" srcset="/demo/estate/media/trail-3-800.avif 800w, /demo/estate/media/trail-3-1200.avif 1200w" sizes="(max-width:820px) 100vw, 58vw" width="800" height="1000" loading="lazy" decoding="async" alt="Aerial still at the gate: two limestone posts and an iron gate where the track ends"></noscript></figure>
+        <div class="wp-copy"><p class="label num"><span>03</span><span>180 m</span></p><h3>The gate</h3><p>Cut limestone posts, iron gate. The only vehicle access. Parish road 40 metres beyond.</p></div>
+      </div></li>
+    </ol>
+  </section>
+
+  <section class="grid view" id="viewings" aria-labelledby="view-h">
+    <p class="label">Viewings</p>
+    <h2 id="view-h">Four parcels. No public prices.</h2>
+    <p class="intro">Surveys, parcel plans and terms go to people with a booked viewing. Three fields, answered within two working days.</p>
+    <form id="form" novalidate>
+      <label><span>Name</span><input name="name" autocomplete="name" required></label>
+      <label><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label><span>Month to visit</span>
+        <select name="month" required>
+          <option value="">Choose</option>
+          <option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option>
+        </select>
+      </label>
+      <div class="send"><button class="go" type="submit">Request a viewing</button><p class="msg" id="msg" role="status"></p></div>
+    </form>
+  </section>
+</main>
+
+<footer class="grid">
+  <p class="label">Concept</p>
+  <p>Mount Quiet is a placeholder estate. Name, acreage, parcels and copy are illustrative; crop months are typical Jamaican windows. Hero footage and trail stills are rendered stand-ins until the drone survey is delivered. Concept build by <a href="/">Irie Web Studios</a>.</p>
+  <p>Page structure and the two scroll mechanics adapted from ELSEWHERE, &copy; 2026 OpenLandingPage, <a href="/demo/estate/LICENSE-ELSEWHERE.txt">MIT licence</a>. Type: Fraunces and Instrument Sans, SIL Open Font License.</p>
+</footer>
+
+<script>
+/* Steps 4 and 5 of the load order. Nothing here runs before window load. */
+(function () {
+  var d = document, root = d.documentElement;
+  function go() {
+    // 2b. sharp poster replaces the inline one, swapped only once decoded
+    var po = d.getElementById("poster"), sharp = new Image();
+    sharp.src = po.getAttribute("data-sharp");
+    (sharp.decode ? sharp.decode() : Promise.reject()).then(function () { po.src = sharp.src; }, function () {});
+    var v = null, rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var c = navigator.connection || {};
+    // 4. Video: mounted only after load. Never for reduced motion or Save-Data: the poster is the page.
+    if (!rm && !c.saveData && !/(^|-)2g$/.test(c.effectiveType || "")) {
+      var w = innerWidth, big = w >= 821 && w * (devicePixelRatio || 1) > 1400, r = big ? 1080 : 720;
+      v = d.createElement("video");
+      v.className = "hero-video"; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = "none";
+      ["muted", "playsinline", "loop"].forEach(function (a) { v.setAttribute(a, ""); });
+      v.setAttribute("preload", "none"); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      [["webm", 'video/webm; codecs="av01.0.08M.08"'], ["mp4", 'video/mp4; codecs="avc1.640028"']].forEach(function (s) {
+        var e = d.createElement("source"); e.src = "/demo/estate/media/estate-hero-" + r + "." + s[0]; e.type = s[1]; v.appendChild(e);
+      });
+      v.addEventListener("playing", function () { v.classList.add("on"); }, { once: true });
+      v.addEventListener("error", function () { v.remove(); }, true);
+      d.getElementById("hero-media").appendChild(v);
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      window.__heroVideo = v;
+    }
+    // 5. Everything else, once the video request is out.
+    var done = false;
+    function rest() { if (done) return; done = true; var s = d.createElement("script"); s.src = "/demo/estate/estate.js"; s.async = true; d.body.appendChild(s); }
+    if (v) { v.addEventListener("loadstart", function () { setTimeout(rest, 50); }, { once: true }); setTimeout(rest, 600); } else rest();
+  }
+  // 3 before 4: type has started on poster load; wait for it (capped at 4 s) before the video.
+  function afterType() {
+    root.classList.add("f");
+    var f = d.fonts, wait = f && f.load ? Promise.all([f.load('330 1em "Fraunces Display"'), f.load('1em "Instrument Sans"'), f.load('500 1em "Instrument Sans"')]) : Promise.resolve();
+    Promise.race([wait, new Promise(function (r) { setTimeout(r, 4000); })]).then(go, go);
+  }
+  if (d.readyState === "complete") afterType(); else addEventListener("load", afterType);
+})();
+</script>
+</body>
+</html>
