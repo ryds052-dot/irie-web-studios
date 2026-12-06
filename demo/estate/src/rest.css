@@ -180,8 +180,8 @@
 .ew-step:disabled { cursor: not-allowed; color: var(--color-stone); background: 0px 0px; border-style: dashed; }
 .ew-stepper-value { width: 3ch; font-family: var(--font-sign); font-variant-numeric: tabular-nums; place-items: center; font-size: 1.6rem; font-weight: 600; line-height: 1.2; display: grid; overflow: clip; }
 .ew-stepper-value > span:first-child { display: inline-block; }
-.ew-segment { grid-template-columns: 1fr 1fr; gap: 4px; display: inline-grid; }
-.ew-segment-option { border: 1px solid rgba(25, 27, 24, 0.4); place-items: center; min-width: 68px; min-height: 44px; display: grid; position: relative; border-radius: var(--ew-radius); background: var(--color-fog); font-family: var(--font-sign); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring); font-weight: 600; }
+.ew-segment { grid-template-columns: repeat(3, 1fr); gap: 4px; display: inline-grid; }
+.ew-segment-option { border: 1px solid rgba(25, 27, 24, 0.4); place-items: center; min-width: 56px; min-height: 44px; display: grid; position: relative; border-radius: var(--ew-radius); background: var(--color-fog); font-family: var(--font-sign); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring); font-weight: 600; }
 .ew-segment-option input { opacity: 0; pointer-events: none; width: 1px; height: 1px; position: absolute; }
 .ew-segment-option:has(input:checked) { background: var(--color-char); border-color: var(--color-char); color: var(--color-mist); }
 .ew-segment-option:has(input:focus-visible) { outline: 2px solid var(--color-char); outline-offset: 2px; box-shadow: 0 0 0 5px var(--color-glow); }
@@ -293,7 +293,7 @@
 .ew-waypost[data-reached="false"] .ew-waypost-blaze { background: rgb(98, 108, 102); transform: scale(0.72); }
 .ew-waypost[data-reached="false"] .ew-waypost-name { color: rgb(161, 168, 162); }
 }
-@keyframes ew-plate-settle { 0% { transform: scale(1.09); } }
+@keyframes ew-plate-settle { 0% { transform: scale(1.03); } }
 @keyframes ew-settle { 0% { opacity: 0; transform: translateY(16px); } }
 @keyframes ew-marquee { 100% { transform: translate(-50%); } }
 @keyframes ew-hint { 0% { transform: scaleY(0); } 55% { transform-origin: center top; transform: scaleY(1); } 56% { transform-origin: center bottom; } 100% { transform-origin: center bottom; transform: scaleY(0); } }
@@ -306,7 +306,7 @@
 @keyframes ew-stamp { 0% { opacity: 0; transform: rotate(-9deg) scale(2.1); } }
 @keyframes ew-load { 0% { transform: scaleX(0); } }
 @keyframes ew-underline { 0% { background-position: 0px 100%; background-size: 0% 2px; } 100% { background-position: 0px 100%; background-size: 100% 2px; } }
-@keyframes ew-drift { 0% { transform: translateY(-4%) scale(1.1); } 100% { transform: translateY(4%) scale(1.1); } }
+@keyframes ew-drift { 0% { transform: translateY(-2%) scale(1.05); } 100% { transform: translateY(2%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) {
 .ew-body *, .ew-body ::before, .ew-body ::after { transition-duration: 0.12s !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 .ew-hero-mist { display: none; }

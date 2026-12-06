@@ -11,7 +11,7 @@
   var prog = function (v, a, b) { return clamp((v - a) / (b - a), 0, 1); };
   var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var fmt = function (n) { return Math.round(n).toLocaleString("en-GB"); };
-  var TOTAL = 1600;
+  var TOTAL = 40;
 
   var vw = 0, vh = 0, sy = 0, lastY = 0, docH = 0;
 
@@ -19,6 +19,7 @@
   function show(img) {
     if (!img.dataset.src) return;
     img.decoding = "async";
+    if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.removeAttribute("data-srcset"); }
     img.src = img.dataset.src;
     img.removeAttribute("data-src");
   }
@@ -119,12 +120,12 @@
       if (on) bars = a.bars;
     });
     walk.style.setProperty("--ew-trail", (m / TOTAL).toFixed(4));
-    if (walked) walked.textContent = fmt(m) + " m";
-    readout.textContent = m >= TOTAL ? "At the top" : fmt(TOTAL - m) + " m to the top";
+    if (walked) walked.textContent = m + " min";
+    readout.textContent = m >= TOTAL ? "At the pavilion" : (TOTAL - m) + " min to the pavilion";
     if (bars !== lastBars) {
       lastBars = bars;
       meter.setAttribute("data-bars", bars);
-      meter.title = bars ? bars + (bars === 1 ? " bar" : " bars") : "No service";
+      meter.title = bars ? bars + (bars === 1 ? " bar" : " bars") + " of signal" : "No signal";
     }
   }
 
@@ -142,10 +143,9 @@
     thLen = Math.max(1, th.offsetHeight - vh);
     var W = stage.clientWidth || vw, H = stage.clientHeight || vh;
     var cx = (vw / vh > 1 ? 0.62 : 0.56) * W, cy = 0.46 * H;
-    var dw = Math.min(W, H) * 0.16, dh = dw * 1.25;
+    var dw = Math.min(W, H) * 0.36, dh = dw * 0.75;
     door = { W: W, H: H, cx: cx, cy: cy, w: dw, h: dh,
-      /* scale needed for the patch to cover the stage from an off-centre origin, plus 6% */
-      sEnd: 1.06 * Math.max(2 * cx / dw, 2 * (W - cx) / dw, 2 * cy / dh, 2 * (H - cy) / dh) };
+      sEnd: 1 };
     world.style.setProperty("--ew-ox", (cx / W * 100).toFixed(2) + "%");
     world.style.setProperty("--ew-oy", (cy / H * 100).toFixed(2) + "%");
     interiorIn.style.transformOrigin = cx + "px " + cy + "px";
@@ -156,15 +156,15 @@
     if (b !== beat) { beat = b; stage.setAttribute("data-beat", b); }
     if (!thOn || !door) return;
     if (sy < thTop - vh || sy > thTop + thLen + vh) return;
+    /* No big zoom: the aerial drifts in a touch, then the interior opens from a window on the ridge to the full frame. */
     var k = ease(prog(p, 0.08, 0.84));
-    var s = Math.pow(door.sEnd, k);
-    world.style.setProperty("--ew-ws", s.toFixed(4));
-    var hw = door.w * s / 2, hh = door.h * s / 2;
-    var t = Math.max(0, door.cy - hh), l = Math.max(0, door.cx - hw);
-    var bm = Math.max(0, door.H - (door.cy + hh)), rr = Math.max(0, door.W - (door.cx + hw));
-    interior.style.setProperty("--ew-clip", t.toFixed(1) + "px " + rr.toFixed(1) + "px " + bm.toFixed(1) + "px " + l.toFixed(1) + "px");
-    interior.style.setProperty("--ew-io", prog(s, 1.1, 2.2).toFixed(3));
-    interiorIn.style.setProperty("--ew-is", (s * 1.06 / door.sEnd).toFixed(4));
+    world.style.setProperty("--ew-ws", (1 + 0.06 * k).toFixed(4));
+    var o = ease(prog(p, 0.4, 0.8)), r = 1 - o;
+    var t = door.cy - door.h / 2, l = door.cx - door.w / 2;
+    var bm = door.H - (door.cy + door.h / 2), rr = door.W - (door.cx + door.w / 2);
+    interior.style.setProperty("--ew-clip", (t * r).toFixed(1) + "px " + (rr * r).toFixed(1) + "px " + (bm * r).toFixed(1) + "px " + (l * r).toFixed(1) + "px");
+    interior.style.setProperty("--ew-io", prog(p, 0.34, 0.44).toFixed(3));
+    interiorIn.style.setProperty("--ew-is", "1");
   }
 
   /* ---------- scroll loop ---------- */
@@ -300,21 +300,19 @@
 
   /* ---------- seasons ---------- */
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var ORDER = ["dry", "green", "wet"];
+  var ORDER = ["dry", "summer", "rainy"];
   var SEASON = {
-    dry: { name: "Dry season", span: "December to April", walk: "22 min", view: "Daily", first: 1,
-      valley: "Clear mornings, wind off the sea, the track firm and red. The best light for the view north.",
-      bring: "A hat and more water than you think." },
-    green: { name: "Green season", span: "May to August", walk: "25 min", view: "Tue to Sat", first: 5,
-      valley: "Afternoon showers, the canopy at its darkest green, the river trail soft underfoot.",
-      bring: "Closed shoes and a light rain shell." },
-    wet: { name: "Wet season", span: "September to November", walk: "30 min", view: "Mornings only", first: 9,
-      valley: "Heavy rain most afternoons. The river is loud and the track is slick past the saddle.",
-      bring: "Boots, a proper shell and a change of socks for the car." }
+    dry: { name: "Dry season", span: "December to April", first: 1,
+      valley: "Clear, cool highland air. The canopy holds the morning and the view runs north to the sea.",
+      bring: "Lantern light on stone after dark." },
+    summer: { name: "Summer", span: "May to August", first: 5,
+      valley: "Long days on the ridge. The spring and the gully stay cool under the canopy.",
+      bring: "Exposed rafters at dusk." },
+    rainy: { name: "Rainy season", span: "September to November", first: 9,
+      valley: "Mist in the canopy. The spring and the gully run full.",
+      bring: "Glass to the drop, the forest dripping below." }
   };
-  var TEMP = [[20, 30], [20, 30], [21, 31], [22, 31], [23, 31], [23, 32], [23, 32], [23, 32], [23, 32], [22, 31], [22, 31], [21, 30]];
-  var RAIN = [5, 4, 4, 6, 12, 10, 9, 12, 15, 18, 12, 7];
-  var seasonOf = function (m) { return m >= 5 && m <= 8 ? "green" : m >= 9 && m <= 11 ? "wet" : "dry"; };
+  var seasonOf = function (m) { return m >= 5 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "rainy" : "dry"; };
   function daylight(m) {
     var doy = [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349][m - 1];
     var lat = 18.4 * Math.PI / 180;
@@ -349,10 +347,6 @@
     retick($("[data-ew-month-name]"), MONTHS[m - 1]);
     setText($("[data-ew-month-season]"), S.name);
     setText($('[data-ew-f="daylight"]'), daylight(m));
-    setText($('[data-ew-f="temp"]'), TEMP[m - 1][0] + "° / " + TEMP[m - 1][1] + "°C");
-    setText($('[data-ew-f="walk"]'), S.walk);
-    setText($('[data-ew-f="rain"]'), String(RAIN[m - 1]));
-    setText($('[data-ew-f="view"]'), S.view);
     setText($('[data-ew-f="valley"]'), S.valley);
     setText($('[data-ew-f="bring"]'), S.bring);
     setText($("[data-ew-select-season]"), S.name);
@@ -397,14 +391,17 @@
   var people = 2, MAXP = 6;
   var peopleOut = $("[data-ew-people]");
   var steps = $$(".ew-step");
-  function walkChoice() { var r = $('input[name="ew-walk"]:checked'); return r ? r.value : "top"; }
+  var ACRES = { "0.25": "¼ acre", "0.5": "½ acre", "1": "1+ acre" };
+  var AWORD = { "0.25": "about a quarter acre", "0.5": "about half an acre", "1": "an acre or more" };
+  function walkChoice() { var r = $('input[name="ew-walk"]:checked'); return r ? r.value : "0.5"; }
   function summary() {
-    var river = walkChoice() === "river";
-    setText($('[data-ew-q="walk-label"]'), river ? "Road, top and river, and back" : "Road to the top and back");
-    retick($('[data-ew-q="walk"]'), river ? "3.8 km" : "3.2 km");
-    retick($('[data-ew-q="time"]'), river ? "3 h" : "2 h");
+    var a = walkChoice();
+    setText($('[data-ew-q="walk-label"]'), "Ridge place");
+    retick($('[data-ew-q="walk"]'), ACRES[a]);
+    var tot = $('[data-ew-q="total"]');
+    if (tot) retick(tot, "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
     setText($("[data-ew-summary]"), "A viewing in " + MONTHS[cur.month - 1] + ", for " + WORDS[people - 1] + ", " +
-      (river ? "to the top and the river" : "to the top") + ". This form is a demonstration and sends nothing.");
+      AWORD[a] + ". This form is a demonstration and sends nothing. Or call +1 876 520 6119.");
   }
   function setPeople(n) {
     people = clamp(n, 1, MAXP);
@@ -467,19 +464,19 @@
       submit.setAttribute("data-busy", "false");
       submit.removeAttribute("aria-disabled");
       var name = $("#ew-name").value.trim(), first = name.split(/\s+/)[0];
-      var ref = "MQ-" + fnv(name.toLowerCase() + "|" + $("#ew-email").value.trim().toLowerCase() + "|" + cur.month + "|" + people);
-      var river = walkChoice() === "river";
+      var ref = "EF-" + fnv(name.toLowerCase() + "|" + $("#ew-email").value.trim().toLowerCase() + "|" + cur.month + "|" + people);
+      var acre = ACRES[walkChoice()];
       tag.innerHTML =
         '<div class="ew-tag-card"><span class="ew-tag-hole" aria-hidden="true"></span>' +
         '<svg class="ew-tag-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 28V14.5L16 4l12 10.5V28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="ew-mark-door" x="15.5" y="17" width="7" height="11" rx="0.8"/></svg>' +
         '<p class="ew-post">Viewing reference</p><p class="ew-tag-ref"></p>' +
         '<p class="ew-tag-stay"></p><span class="ew-tag-stamp" aria-hidden="true">Noted</span></div>' +
         '<h3 class="ew-display ew-tag-title"></h3>' +
-        '<p class="ew-tag-copy">In a real booking the owner\'s agent would reply within two days with dates, the survey and the parcel plans. This demonstration has sent nothing and stored nothing.</p>' +
+        '<p class="ew-tag-copy">In a real request the farm would send the masterplan and parcel drawings and set a viewing date. This demonstration has sent nothing and stored nothing.</p>' +
         '<button type="button" class="ew-link">Change the details</button>';
       $(".ew-tag-ref", tag).textContent = ref;
-      $(".ew-tag-stay", tag).textContent = MONTHS[cur.month - 1] + " · " + people + (people === 1 ? " person" : " people") + (river ? " · river" : "");
-      $(".ew-tag-title", tag).textContent = "See you at the road, " + first + ".";
+      $(".ew-tag-stay", tag).textContent = MONTHS[cur.month - 1].slice(0, 3) + " · " + people + (people === 1 ? " person" : " people") + " · " + acre.replace(" acre", " ac");
+      $(".ew-tag-title", tag).textContent = "Received, " + first + ". The plan goes out today.";
       $("button", tag).addEventListener("click", function () {
         hold.setAttribute("data-state", "idle");
         tag.hidden = true;

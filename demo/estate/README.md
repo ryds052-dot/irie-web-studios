@@ -1,9 +1,12 @@
-# /demo/estate: Mount Quiet estate preview (concept)
+# /demo/estate: Earth Family Farms, Livity & The Land (concept)
 
 A faithful rebuild of the **ELSEWHERE** template (OpenLandingPage, MIT, notice in
-`public/demo/estate/LICENSE-ELSEWHERE.txt` and in the page footer) with estate copy and the client's drone footage.
+`public/demo/estate/LICENSE-ELSEWHERE.txt` and in the page footer) with the client's Livity & The Land content and drone footage.
 Layout, type (National Park, Spectral, Reddit Mono), palette, pacing, sections and interactions follow the template.
-Mount Quiet, its acreage, parcels, distances and the logbook entries are placeholders.
+Copy and facts come from the client's own site (`ryds052-dot/earth-family-farms`, `templates/livity.html`, served at
+/livity): Bonham Spring, St Ann; 100 acres split 61 canopy reserve / 37 development / 3 first release at US$100k an acre;
+the material covenant; viewings by appointment on +1 876 520 6119. The viewing-stop minutes (0/10/25/40) and the season
+lines are written for this page, not taken from the source.
 
 Standalone static page in the Vite build (`vite.config.js` → `rollupOptions.input.estate`). No React, no site bundle.
 
@@ -22,10 +25,10 @@ Edit the sources in `demo/estate/src/`, then run `python3 scripts/estate/build-p
 5. Everything else: `ew.js` once the video request starts, then Lenis (not under reduced motion), then stills near the viewport.
 
 ## Mechanics (from the template)
-Header readout (metres to the top, signal bars) driven by the walk posts; sticky hero with scroll and pointer parallax;
-walk with reached posts and the walked counter; 400svh threshold push-in over the hill with three caption beats;
+Header readout (minutes to the pavilion, signal bars) driven by the walk posts; sticky hero with scroll and pointer parallax;
+walk with reached posts and the walked counter; 400svh threshold: the aerial drifts in slightly (max 6%) and the interior opens from a window to the full frame, three caption beats;
 inventory, count-ups and marquee; seasons tabs + month ruler (daylight computed for 18.4° N) linked to the viewing
-panel; logbook pointer light; viewing panel (month, people, walk); demo form with validation, shake, busy bar and a
+panel; logbook pointer light; viewing panel (month, party, acreage with an indicative quote at $100k an acre); demo form with validation, shake, busy bar and a
 viewing tag. Menu with focus trap and Escape. Reduced motion: no video, no Lenis, no scroll-driven transforms, the
 threshold stacks as plain images, reveals shown.
 
@@ -34,7 +37,7 @@ threshold stacks as plain images, reveals shown.
 |---|---|
 | `media/estate-hero-480.{webm,mp4}` | Client drone footage, 6 s seamless loop, native 848×480 (`scripts/estate/encode.sh`). |
 | `media/estate-poster-848{,-lite}.avif` | First frame of the loop. |
-| `media/trail, world, inside, detail, plate-{1,2,3}.avif` | Stills from the same footage. They replace the template's photography. |
+| `media/trail, world, inside, detail, plate-{1,2,3}{,-600,-960}.avif` | The client's renderings from `static/images/` on their site (ridge aerial, masterplan, villa interior, villa at dusk, veranda, community, villas at night), with responsive sizes. |
 | `fonts/*` | National Park, Spectral 400/400 italic, Reddit Mono. Latin subset, SIL OFL. |
 | `lenis.min.js` | Lenis 1.3.27 (MIT), copied from `node_modules`. |
 
