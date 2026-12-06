@@ -2,9 +2,10 @@
 # Hero video pipeline for /demo/estate. Everything here is free and runs on CPU.
 # CURRENT SOURCE: stand-in stock footage, "Forest stream in the sunlight" (Mixkit clip 529, 1280x720, 23.976 fps),
 # Mixkit Stock Video Free License (commercial use, no attribution required). It is NOT the client's property.
-#  1. Source frames 23-30 s:   ffmpeg -ss 23 -t 7 -i mixkit-forest-stream-in-the-sunlight-529-hd-ready.mp4 -an -start_number 0 src/f%04d.png
+#  1. Source frames 29.3 s to the end (the wide closing shots), mirrored so the sun flare falls on the right, away from the headline:
+#      ffmpeg -ss 29.3 -i mixkit-forest-stream-in-the-sunlight-529-hd-ready.mp4 -an -vf hflip -start_number 0 src/f%04d.png
 #  2. Real-ESRGAN general-x4v3, denoise 0.2, 4x then Lanczos to 1920x1080:  python scripts/estate/upscale-esrgan.py src esr 0.2
-#  3. Loop + reframe (24-30 s, last second cross-faded into 23-24 s, 8% reframe toward the stream):  python3 scripts/estate/loop-blend.py
+#  3. Loop (30.3-36.3 s, last second cross-faded into 29.3-30.3 s, full wide frame):  python3 scripts/estate/loop-blend.py
 #  3b. Film grade: ffmpeg -i loop/l%04d.png -vf "curves=master='0/0.02 0.25/0.28 0.5/0.57 0.78/0.84 1/0.98',eq=saturation=0.9,colorbalance=rs=-0.03:bs=0.02:rm=0.03:bm=-0.03:rh=0.06:gh=0.03:bh=-0.02,vignette=PI/7" -start_number 0 graded/l%04d.png
 #  4. This script, with FPS=24000/1001.
 # (Earlier versions used the client's 848x480 drone clip; see git history.)
