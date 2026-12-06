@@ -35,9 +35,9 @@ threshold stacks as plain images, reveals shown.
 ## Assets
 | File | Source |
 |---|---|
-| `media/estate-hero-{1080,720}.{webm,mp4}` | Client drone footage (848×480 is the only copy), upscaled with Real-ESRGAN general-x4v3 on CPU, 6 s seamless loop. 1080p above ~1400 device px, else 720p. See `scripts/estate/encode.sh`. |
+| `media/estate-hero-{1080,720}.{webm,mp4}` | Client drone footage (848×480 is the only copy), upscaled with Real-ESRGAN general-x4v3 on CPU, film-graded (curves, warm highlights, soft vignette), 6 s seamless loop. CSS film grain sits over it. 1080p above ~1400 device px, else 720p. See `scripts/estate/encode.sh`. |
 | `media/estate-poster-1280{,-lite}.avif` | First frame of the loop. |
-| `media/trail, world, inside, detail, plate-{1,2,3}{,-600,-960}.avif` | The client's renderings from `static/images/` on their site (ridge aerial, masterplan, villa interior, villa at dusk, veranda, community, villas at night), with responsive sizes. |
+| `media/trail, detail{-600,,-1350}`, `world, inside, plate-{1,2,3}{-960,,-2400}`, `pavilion-{960,1600,2400}.avif` | The client's renderings from `static/images/` on their site, upscaled 2x with Real-ESRGAN (tiled, CPU, `scripts/estate/upscale-still.py <in> <out.png> 0.3`) then cropped and encoded. Retina screens get the 2x sizes. |
 | `fonts/*` | National Park, Spectral 400/400 italic, Reddit Mono. Latin subset, SIL OFL. |
 | `lenis.min.js` | Lenis 1.3.27 (MIT), copied from `node_modules`. |
 

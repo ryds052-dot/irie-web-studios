@@ -324,3 +324,29 @@
 [data-reveal="wipe"] picture { transition: transform 1.6s var(--ease-out); }
 [data-reveal="wipe"]:not([data-in="true"]) picture { transform: scale(1.12); }
 }
+
+/* Film grain over the hero video: hides the upscale's softness the way a print does. Static under reduced motion. */
+.ew-hero-scrim::before { content: ""; position: absolute; inset: -50%; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) { .ew-hero-scrim::before { animation: ew-grain 0.9s steps(6) infinite; } }
+@keyframes ew-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-7%, 4%); } 40% { transform: translate(5%, -6%); } 60% { transform: translate(-4%, -3%); } 80% { transform: translate(6%, 5%); } 100% { transform: translate(0, 0); } }
+
+/* Threshold: the aerial dims behind an arched doorway that opens to the villa. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+.ew-th-world::after { content: ""; position: absolute; inset: 0; background: var(--color-char); opacity: var(--ew-dim, 0); pointer-events: none; }
+}
+
+/* Full-bleed pavilion plate between the land and the seasons. */
+.ew-plate-band { background: var(--color-char); color: var(--color-mist); }
+.ew-plate-band-fig { position: relative; margin: 0; height: min(92svh, 62vw); min-height: 420px; overflow: clip; }
+.ew-plate-band-photo, .ew-plate-band-photo picture, .ew-plate-band-photo img { width: 100%; height: 100%; display: block; }
+.ew-plate-band-photo img { object-fit: cover; object-position: 50% 58%; }
+.ew-plate-band-fig::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(25,27,24,0) 45%, rgba(25,27,24,.78) 100%); }
+.ew-plate-band-cap { position: absolute; z-index: 1; left: var(--ew-gutter); right: var(--ew-gutter); bottom: clamp(28px, 7vh, 72px); display: grid; gap: 14px; }
+.ew-plate-band-cap h2 { margin: 0; font-size: clamp(2.4rem, 6.4vw, 6rem); line-height: .98; letter-spacing: -0.02em; max-width: 14ch; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @supports (animation-timeline: view()) {
+    .ew-plate-band-photo { height: 116%; margin-top: -8%; animation: ew-band-drift linear both; animation-timeline: view(); animation-range: cover; }
+  }
+}
+@keyframes ew-band-drift { 0% { transform: translateY(-7%); } 100% { transform: translateY(7%); } }

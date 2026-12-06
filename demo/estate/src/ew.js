@@ -28,7 +28,7 @@
     var lio = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { $$("img[data-src]", e.target).forEach(show); lio.unobserve(e.target); } });
     }, { rootMargin: "120% 0px" });
-    $$(".ew-walk-photo, .ew-threshold, .ew-room-photo, .ew-season-frame").forEach(function (el) { lio.observe(el); });
+    $$(".ew-walk-photo, .ew-threshold, .ew-room-photo, .ew-season-frame, .ew-plate-band").forEach(function (el) { lio.observe(el); });
   } else lazy.forEach(show);
 
   /* ---------- reveals, count-ups, marquee ---------- */
@@ -143,7 +143,7 @@
     thLen = Math.max(1, th.offsetHeight - vh);
     var W = stage.clientWidth || vw, H = stage.clientHeight || vh;
     var cx = (vw / vh > 1 ? 0.62 : 0.56) * W, cy = 0.46 * H;
-    var dw = Math.min(W, H) * 0.36, dh = dw * 0.75;
+    var dw = Math.min(W, H) * 0.34, dh = dw * 1.3;
     door = { W: W, H: H, cx: cx, cy: cy, w: dw, h: dh,
       sEnd: 1 };
     world.style.setProperty("--ew-ox", (cx / W * 100).toFixed(2) + "%");
@@ -162,7 +162,9 @@
     var o = ease(prog(p, 0.4, 0.8)), r = 1 - o;
     var t = door.cy - door.h / 2, l = door.cx - door.w / 2;
     var bm = door.H - (door.cy + door.h / 2), rr = door.W - (door.cx + door.w / 2);
-    interior.style.setProperty("--ew-clip", (t * r).toFixed(1) + "px " + (rr * r).toFixed(1) + "px " + (bm * r).toFixed(1) + "px " + (l * r).toFixed(1) + "px");
+    var arch = (door.w / 2 * r).toFixed(1) + "px";
+    interior.style.setProperty("--ew-clip", (t * r).toFixed(1) + "px " + (rr * r).toFixed(1) + "px " + (bm * r).toFixed(1) + "px " + (l * r).toFixed(1) + "px round " + arch + " " + arch + " 0 0");
+    world.style.setProperty("--ew-dim", (0.7 * prog(p, 0.3, 0.6) * (1 - o * 0.5)).toFixed(3));
     interior.style.setProperty("--ew-io", prog(p, 0.34, 0.44).toFixed(3));
     interiorIn.style.setProperty("--ew-is", "1");
   }
