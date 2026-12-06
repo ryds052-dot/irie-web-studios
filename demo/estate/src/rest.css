@@ -246,7 +246,7 @@
 :root[data-ew-layout="all"] :is(.ew-threshold, .ew-room, .ew-seasons, .ew-logbook, .ew-stay, .ew-footer) { content-visibility: visible; }
 @media (hover: hover) and (pointer: fine) {
 .ew-logo-link:hover .ew-logo-mark { transform: translateY(-2px) rotate(-4deg); }
-.ew-nav-link:hover { color: var(--color-stone); }
+.ew-nav-link:hover { color: inherit; }
 .ew-menu-toggle:hover .ew-menu-icon i:first-child { transform: translate(-3px); }
 .ew-menu-toggle:hover .ew-menu-icon i:last-child { transform: translate(3px); }
 .ew-item:hover::before { transform: none; }
