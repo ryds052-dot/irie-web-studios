@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # Hero video pipeline for /demo/estate. Everything here is free and runs on CPU.
-# Source: the client's drone clip (848x480, H.264, ~0.8 Mbps). There is no higher-resolution original.
-#  1. Frames 282-481 of the clip as PNG:      ffmpeg -i land-drone.mp4 -vf "select='between(n,282,481)'" -vsync 0 -start_number 282 src/f%04d.png
-#  2. Real-ESRGAN realesr-general-x4v3 (BSD-3), denoise 0.5, 4x then Lanczos to 1920 wide (needs torch, numpy, pillow
-#     and the two .pth weights from the Real-ESRGAN v0.2.5.0 release):  python scripts/estate/upscale-esrgan.py src esr 0.5
-#  3. Six-second seamless loop, 20-frame crossfade at the seam, cropped to 1920x1080:  python3 scripts/estate/loop-blend.py
-#  3b. Film grade (lower midtones, warm highlights, slightly muted greens, soft vignette):
-#      ffmpeg -i loop/l%04d.png -vf "curves=master='0/0.03 0.22/0.18 0.5/0.48 0.78/0.8 1/0.98',eq=saturation=0.92,colorbalance=rs=-0.02:bs=0.02:rm=0.03:bm=-0.03:rh=0.05:gh=0.03:bh=-0.01,vignette=PI/6" -start_number 0 graded/l%04d.png
-#  4. This script: AV1/WebM then H.264/MP4 at 1080p and 720p, plus the posters.
+# CURRENT SOURCE: stand-in stock footage, "Forest stream in the sunlight" (Mixkit clip 529, 1280x720, 23.976 fps),
+# Mixkit Stock Video Free License (commercial use, no attribution required). It is NOT the client's property.
+#  1. Source frames 23-30 s:   ffmpeg -ss 23 -t 7 -i mixkit-forest-stream-in-the-sunlight-529-hd-ready.mp4 -an -start_number 0 src/f%04d.png
+#  2. Real-ESRGAN general-x4v3, denoise 0.2, 4x then Lanczos to 1920x1080:  python scripts/estate/upscale-esrgan.py src esr 0.2
+#  3. Loop + reframe (24-30 s, last second cross-faded into 23-24 s, 8% reframe toward the stream):  python3 scripts/estate/loop-blend.py
+#  3b. Film grade: ffmpeg -i loop/l%04d.png -vf "curves=master='0/0.02 0.25/0.28 0.5/0.57 0.78/0.84 1/0.98',eq=saturation=0.9,colorbalance=rs=-0.03:bs=0.02:rm=0.03:bm=-0.03:rh=0.06:gh=0.03:bh=-0.02,vignette=PI/7" -start_number 0 graded/l%04d.png
+#  4. This script, with FPS=24000/1001.
+# (Earlier versions used the client's 848x480 drone clip; see git history.)
 set -euo pipefail
 L="${1:-/tmp/up/graded}"; OUT="${2:-public/demo/estate/media}"
-ffmpeg -y -framerate 30 -i "$L/l%04d.png" -c:v libsvtav1 -crf 46 -preset 5 -g 180 -pix_fmt yuv420p "$OUT/estate-hero-1080.webm"
-ffmpeg -y -framerate 30 -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libsvtav1 -crf 46 -preset 5 -g 180 -pix_fmt yuv420p "$OUT/estate-hero-720.webm"
-ffmpeg -y -framerate 30 -i "$L/l%04d.png" -c:v libx264 -crf 33 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-1080.mp4"
-ffmpeg -y -framerate 30 -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 30 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-720.mp4"
+ffmpeg -y -framerate ${FPS:-30} -i "$L/l%04d.png" -c:v libsvtav1 -crf 56 -preset 5 -g 144 -pix_fmt yuv420p "$OUT/estate-hero-1080.webm"
+ffmpeg -y -framerate ${FPS:-30} -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libsvtav1 -crf 56 -preset 5 -g 144 -pix_fmt yuv420p "$OUT/estate-hero-720.webm"
+ffmpeg -y -framerate ${FPS:-30} -i "$L/l%04d.png" -c:v libx264 -crf 38 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-1080.mp4"
+ffmpeg -y -framerate ${FPS:-30} -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 35 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-720.mp4"
 # Posters from the first loop frame: sharp 1280w AVIF (< 60 kB) and the ~8 kB lite one inlined as first paint.
 python3 - "$L/l0000.png" "$OUT" <<'PY'
 import sys, base64, io
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("RGB").resize((1280, 720), Image.LANCZOS); out = sys.argv[2]
-im.save(f"{out}/estate-poster-1280.avif", quality=55, speed=4)
-im.resize((848, 477), Image.LANCZOS).save(f"{out}/estate-poster-1280-lite.avif", quality=14, speed=4)
+im.save(f"{out}/estate-poster-1280.avif", quality=38, speed=4)
+im.resize((848, 477), Image.LANCZOS).save(f"{out}/estate-poster-1280-lite.avif", quality=6, speed=4)
 b = io.BytesIO(); im.resize((32, 18)).save(b, "WEBP", quality=40)
 open("demo/estate/src/lqip.txt", "w").write(base64.b64encode(b.getvalue()).decode() + "\n")
 PY

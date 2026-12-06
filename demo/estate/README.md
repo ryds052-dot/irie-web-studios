@@ -1,7 +1,7 @@
 # /demo/estate: Earth Family Farms, Livity & The Land (concept)
 
 A faithful rebuild of the **ELSEWHERE** template (OpenLandingPage, MIT, notice in
-`public/demo/estate/LICENSE-ELSEWHERE.txt` and in the page footer) with the client's Livity & The Land content and drone footage.
+`public/demo/estate/LICENSE-ELSEWHERE.txt` and in the page footer) with the client's Livity & The Land content. The hero video is stand-in stock footage, not the property.
 Layout, type (National Park, Spectral, Reddit Mono), palette, pacing, sections and interactions follow the template.
 Copy and facts come from the client's own site (`ryds052-dot/earth-family-farms`, `templates/livity.html`, served at
 /livity): Bonham Spring, St Ann; 100 acres split 61 canopy reserve / 37 development / 3 first release at US$100k an acre;
@@ -35,7 +35,7 @@ threshold stacks as plain images, reveals shown.
 ## Assets
 | File | Source |
 |---|---|
-| `media/estate-hero-{1080,720}.{webm,mp4}` | Client drone footage (848×480 is the only copy), upscaled with Real-ESRGAN general-x4v3 on CPU, film-graded (curves, warm highlights, soft vignette), 6 s seamless loop. CSS film grain sits over it. 1080p above ~1400 device px, else 720p. See `scripts/estate/encode.sh`. |
+| `media/estate-hero-{1080,720}.{webm,mp4}` | **Stand-in footage, not the property.** Mixkit clip 529, "Forest stream in the sunlight" (1280×720), [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree): commercial use, no attribution required. Ending shots (24–30 s), upscaled with Real-ESRGAN on CPU, reframed 8%, film-graded, 6 s seamless loop. 1080p above ~1400 device px, else 720p. See `scripts/estate/encode.sh`. |
 | `media/estate-poster-1280{,-lite}.avif` | First frame of the loop. |
 | `media/trail, detail{-600,,-1350}`, `world, inside, plate-{1,2,3}{-960,,-2400}`, `pavilion-{960,1600,2400}.avif` | The client's renderings from `static/images/` on their site, upscaled 2x with Real-ESRGAN (tiled, CPU, `scripts/estate/upscale-still.py <in> <out.png> 0.3`) then cropped and encoded. Retina screens get the 2x sizes. |
 | `fonts/*` | National Park, Spectral 400/400 italic, Reddit Mono. Latin subset, SIL OFL. |

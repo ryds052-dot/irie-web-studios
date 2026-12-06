@@ -27,5 +27,5 @@ for f in files:
     x=torch.from_numpy(np.asarray(Image.open(f).convert('RGB'),np.float32)/255).permute(2,0,1)[None]
     with torch.inference_mode(): y=net(x).clamp(0,1)
     im=Image.fromarray((y[0].permute(1,2,0).numpy()*255+.5).astype(np.uint8))
-    im.resize((1920,1088),Image.LANCZOS).save(o)
+    im.resize((1920,1080),Image.LANCZOS).save(o)
     print(f, flush=True)
