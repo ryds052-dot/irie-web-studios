@@ -403,10 +403,10 @@
     var tot = $('[data-ew-q="total"]');
     if (tot) retick(tot, "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
     setText($("[data-ew-summary]"), "A viewing in " + MONTHS[cur.month - 1] + ", for " + WORDS[people - 1] + ", " +
-      AWORD[a] + ". Or call +1 876 520 6119.");
+      AWORD[a] + (w.EW_PLACE ? ", starting at place " + w.EW_PLACE : "") + ". Or call +1 876 520 6119.");
     var hf = function (n, v) { var el = document.querySelector('.ew-hold-form input[name="' + n + '"]'); if (el) el.value = v; };
     hf("month", MONTHS[cur.month - 1]); hf("party", String(people)); hf("size", ACRES[a]);
-    hf("indicative", "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
+    hf("indicative", "$" + fmt(+a * 100000) + (a === "1" ? "+" : "")); hf("place", w.EW_PLACE || "");
   }
   function setPeople(n) {
     people = clamp(n, 1, MAXP);
@@ -502,10 +502,84 @@
       hold.setAttribute("data-state", "success");
       tag.hidden = false;
       tag.focus({ preventScroll: true });
-      form.reset(); summary();
+      form.reset(); w.EW_PLACE = ""; summary();
     }).catch(function () { clearTimeout(to); fail(); });
   });
   fields.addEventListener("animationend", function () { fields.removeAttribute("data-shake"); });
+
+  /* ---------- the drawing: filter + pick a place, hand it to the form ---------- */
+  var plan = $(".ew-plan");
+  if (plan) {
+    var ROW = { A: "Row A · top of the ridge", B: "Row B · upper slope", C: "Row C · mid slope", D: "Row D · by the gate" };
+    var VIEW = { A: "Widest sea view on the land, morning sun first.", B: "Sea over the treeline, a short walk to the ridge.",
+      C: "Sheltered by the canopy, closest to the spring.", D: "Easiest access from the main road, flattest ground." };
+    var ST = { open: "Open · can be asked about now", held: "Held · can still move while approval is pending",
+      reserved: "Reserved · can still move while approval is pending" };
+    var chips = $$(".ew-chip"), plots = $$(".ew-plot", plan), card = $(".ew-plot-card"), ask = $(".ew-plot-ask");
+    var picked = null;
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        chips.forEach(function (x) { x.setAttribute("aria-pressed", String(x === c)); });
+        plan.setAttribute("data-filter", c.dataset.f);
+      });
+    });
+    plots.forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Place " + b.dataset.plot + ", " + b.dataset.status);
+      b.addEventListener("click", function () {
+        picked = b;
+        plots.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        var id = b.dataset.plot, st = b.dataset.status, r = id.charAt(0);
+        card.setAttribute("data-status", st);
+        setText($('[data-pc="row"]', card), ROW[r]);
+        retick($('[data-pc="id"]', card), id);
+        setText($('[data-pc="status"]', card), ST[st]);
+        setText($('[data-pc="copy"]', card), VIEW[r] + " About a quarter to half an acre, sited to the plan as drawn.");
+        ask.disabled = st !== "open";
+        setText($(".ew-btn-label", ask), st === "open" ? "Ask about " + id : "Pick an open place to ask");
+      });
+    });
+    ask.addEventListener("click", function () {
+      if (!picked || picked.dataset.status !== "open") return;
+      w.EW_PLACE = picked.dataset.plot;
+      summary();
+      var t = $("#viewings");
+      if (w.EW && w.EW.l) w.EW.l.scrollTo(t, { offset: -40 });
+      else t.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+      setTimeout(function () { var n = $("#ew-name"); if (!n) return; var r = n.getBoundingClientRect(); n.focus({ preventScroll: r.top > 60 && r.bottom < innerHeight - 40 }); }, RM ? 0 : 1100);
+    });
+  }
+
+  /* ---------- invest: parcel size × use, illustrative ---------- */
+  var rng = $("#ew-inv-acres");
+  if (rng) {
+    var FR = ["", "¼", "½", "¾"];
+    var acreWord = function (a) {
+      var whole = Math.floor(a), f = FR[Math.round((a - whole) * 4)];
+      var t = (whole ? whole : "") + f;
+      return t + (a <= 1 ? " acre" : " acres");
+    };
+    var bars = $$(".ew-bar");
+    var inv = function (k) { return $('[data-inv="' + k + '"]'); };
+    var calc = function () {
+      var a = +rng.value * 0.25, y = +($('input[name="ew-use"]:checked') || { value: 8 }).value;
+      var basis = a * 100000, y5 = basis * Math.pow(1.05, 5);
+      var word = acreWord(a);
+      rng.style.setProperty("--p", ((+rng.value - +rng.min) / (+rng.max - +rng.min) * 100).toFixed(1) + "%");
+      rng.setAttribute("aria-valuetext", word);
+      retick(inv("acres"), word);
+      retick(inv("basis"), "$" + fmt(basis));
+      retick(inv("y5"), "$" + fmt(y5));
+      retick(inv("gain"), "$" + fmt(y5 - basis));
+      retick(inv("income"), "$" + fmt(basis * y / 100));
+      setText(inv("yield"), y + "% illustrative gross yield");
+      var top = +rng.max * 25000 * Math.pow(1.05, 5);
+      bars.forEach(function (b, i) { b.style.setProperty("--h", Math.max(0.06, Math.sqrt(basis * Math.pow(1.05, i) / top)).toFixed(3)); });
+    };
+    rng.addEventListener("input", calc);
+    $$('input[name="ew-use"]').forEach(function (r) { r.addEventListener("change", calc); });
+    calc();
+  }
 
   /* ---------- Lenis (loaded last by the boot script) ---------- */
   w.EW = {
