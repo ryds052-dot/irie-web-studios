@@ -1,0 +1,55 @@
+/* ============ SEVEN MILE: signature variant ============
+   One technique only: water refraction on the hero headline (see Refraction.jsx).
+   Everything below holds the rest of the page still. Loaded after sevenmile.css. */
+
+.sm-still {
+  --dur-fast: 200ms;
+  --dur-base: 450ms;
+  --dur-slow: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* no loops, no keyframes, no movement on hover. Colour feedback on controls stays (state, not effect). */
+.sm-still *, .sm-still *::before, .sm-still *::after { animation: none !important; }
+.sm-still *, .sm-still *::before, .sm-still *::after {
+  transition-property: color, background-color, border-color, box-shadow, opacity !important;
+  transition-duration: var(--dur-fast) !important;
+  transition-timing-function: var(--ease-out) !important;
+}
+.sm-still .sm-btn { will-change: auto; }
+.sm-still .sm-btn:hover span,
+.sm-still .sm-pin:hover .sm-pin-dot,
+.sm-still .sm-dives label:hover,
+.sm-still .sm-days label:hover,
+.sm-still .sm-crew-card:hover > img { transform: none; }
+.sm-still .sm-faq details::details-content { transition: none !important; }
+
+/* hero: the shader's colours as a still gradient, no canvas */
+.sm-still .sm-hero {
+  background:
+    radial-gradient(120% 60% at 70% 0%, rgba(160, 240, 230, 0.35), transparent 60%),
+    linear-gradient(180deg, #3fcdc6 0%, #0b7285 45%, #031a22 100%);
+}
+.sm-refract-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* marquee as a still band */
+.sm-still .sm-marquee-track { width: auto; }
+.sm-still .sm-marquee-track > span + span { display: none; }
+
+/* descent as a still list of depths */
+.sm-zones { background: linear-gradient(180deg, #0b6476 0%, #031a22 60%, #010a0e 100%); color: #fff; }
+.sm-zones .sm-h2 { color: #fff; }
+.sm-zones .sm-eyebrow { color: var(--lagoon); }
+.sm-zone-list { display: grid; margin-top: 56px; border-top: 1px solid var(--line-d); }
+.sm-zone-list li { display: grid; gap: 6px 32px; padding: 28px 0; border-bottom: 1px solid var(--line-d); }
+@media (min-width: 900px) { .sm-zone-list li { grid-template-columns: 160px 1fr 1fr; align-items: baseline; } }
+.sm-zone-m { font-size: clamp(44px, 5vw, 72px); font-weight: 300; letter-spacing: -0.05em; line-height: 1; color: var(--lagoon); font-variant-numeric: tabular-nums; }
+.sm-zone-m small { font-size: 0.4em; letter-spacing: 0; margin-left: 4px; color: rgba(255, 255, 255, 0.6); }
+.sm-zone-list h3 { font-size: clamp(24px, 2.4vw, 32px); }
+.sm-zone-list p { color: rgba(255, 255, 255, 0.75); }
+.sm-zone-list p span { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sun); }
+
+/* crew: a plain swipe rail at every width, no pin */
+.sm-still .sm-crew-in { min-height: 0; padding-block: 96px; }
+@media (min-width: 1024px) { .sm-still .sm-crew-in { padding-block: 152px; } }
+.sm-still .sm-rail { overflow-x: auto; width: auto; }

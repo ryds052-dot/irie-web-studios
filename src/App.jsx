@@ -16,6 +16,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // concept client builds render without the Irie chrome
 const Saltgrass = lazy(() => import("./demo/saltgrass/Saltgrass"));
 const SevenMile = lazy(() => import("./demo/sevenmile/SevenMile"));
+const SevenMileSignature = lazy(() => import("./demo/sevenmile/SevenMileSignature"));
 
 class ErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { e: null }; }
@@ -50,6 +51,7 @@ function Site() {
         <Routes>
           <Route path="/demo/saltgrass" element={<Saltgrass />} />
           <Route path="/demo/seven-mile" element={<SevenMile />} />
+          <Route path="/demo/seven-mile-signature" element={<SevenMileSignature />} />
           <Route path="*" element={<Navigate to="/work" replace />} />
         </Routes>
       </Suspense>
