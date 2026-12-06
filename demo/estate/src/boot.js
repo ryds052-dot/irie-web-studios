@@ -36,8 +36,11 @@
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
     v.setAttribute("preload", "none"); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
     v.disablePictureInPicture = true;
-    [["/demo/estate/media/estate-hero-480.webm", 'video/webm; codecs="av01.0.04M.08"'],
-     ["/demo/estate/media/estate-hero-480.mp4", 'video/mp4; codecs="avc1.640028"']].forEach(function (a) {
+    /* 1080p when the hero is drawn wider than ~1400 device px, else 720p. */
+    var big = (w.innerWidth || 0) * (w.devicePixelRatio || 1) > 1400 && (w.innerWidth || 0) > 760;
+    var r = big ? "1080" : "720";
+    [["/demo/estate/media/estate-hero-" + r + ".webm", 'video/webm; codecs="av01.0.' + (big ? "08" : "05") + 'M.08"'],
+     ["/demo/estate/media/estate-hero-" + r + ".mp4", 'video/mp4; codecs="avc1.640028"']].forEach(function (a) {
       var s = d.createElement("source"); s.src = a[0]; s.type = a[1]; v.appendChild(s);
     });
     v.addEventListener("playing", function () { v.className = "on"; }, { once: true });

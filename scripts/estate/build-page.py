@@ -3,7 +3,7 @@
 
   critical.css  -> inlined in <head>
   lqip.txt      -> 32x18 WebP placeholder (base64) under the hero
-  poster lite   -> public/demo/estate/media/estate-poster-848-lite.avif inlined as the LCP image
+  poster lite   -> public/demo/estate/media/estate-poster-1280-lite.avif inlined as the LCP image
   boot.js       -> minified, inlined at the end of <body>
   rest.css      -> public/demo/estate/ew.css (linked at the end of <body>)
   ew.js         -> public/demo/estate/ew.js (minified, injected by boot.js after the video starts loading)
@@ -27,7 +27,7 @@ def esbuild(path, loader):
 page = (SRC / "page.html").read_text()
 page = page.replace("{{CRITICAL_CSS}}", esbuild(SRC / "critical.css", "css"))
 page = page.replace("{{LQIP}}", (SRC / "lqip.txt").read_text().strip())
-page = page.replace("{{LITE_POSTER}}", base64.b64encode((PUB / "media/estate-poster-848-lite.avif").read_bytes()).decode())
+page = page.replace("{{LITE_POSTER}}", base64.b64encode((PUB / "media/estate-poster-1280-lite.avif").read_bytes()).decode())
 page = page.replace("{{BOOT_JS}}", esbuild(SRC / "boot.js", "js"))
 assert "{{" not in page, "unfilled placeholder"
 (ROOT / "demo/estate/index.html").write_text(page)

@@ -35,8 +35,8 @@ threshold stacks as plain images, reveals shown.
 ## Assets
 | File | Source |
 |---|---|
-| `media/estate-hero-480.{webm,mp4}` | Client drone footage, 6 s seamless loop, native 848×480 (`scripts/estate/encode.sh`). |
-| `media/estate-poster-848{,-lite}.avif` | First frame of the loop. |
+| `media/estate-hero-{1080,720}.{webm,mp4}` | Client drone footage (848×480 is the only copy), upscaled with Real-ESRGAN general-x4v3 on CPU, 6 s seamless loop. 1080p above ~1400 device px, else 720p. See `scripts/estate/encode.sh`. |
+| `media/estate-poster-1280{,-lite}.avif` | First frame of the loop. |
 | `media/trail, world, inside, detail, plate-{1,2,3}{,-600,-960}.avif` | The client's renderings from `static/images/` on their site (ridge aerial, masterplan, villa interior, villa at dusk, veranda, community, villas at night), with responsive sizes. |
 | `fonts/*` | National Park, Spectral 400/400 italic, Reddit Mono. Latin subset, SIL OFL. |
 | `lenis.min.js` | Lenis 1.3.27 (MIT), copied from `node_modules`. |

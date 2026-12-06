@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Encode the estate hero from a 6 s seamless loop cut from the client's drone footage (land-drone.mp4, 848x480, 30 fps).
-# Usage: scripts/estate/encode.sh <6s-loop.mp4> [outdir]
-# Order: AV1/WebM then H.264/MP4, CRF 31, at the source's native 480p (the 1080p/720p caps are not reached; no upscaling).
+# Hero video pipeline for /demo/estate. Everything here is free and runs on CPU.
+# Source: the client's drone clip (848x480, H.264, ~0.8 Mbps). There is no higher-resolution original.
+#  1. Frames 282-481 of the clip as PNG:      ffmpeg -i land-drone.mp4 -vf "select='between(n,282,481)'" -vsync 0 -start_number 282 src/f%04d.png
+#  2. Real-ESRGAN realesr-general-x4v3 (BSD-3), denoise 0.5, 4x then Lanczos to 1920 wide (needs torch, numpy, pillow
+#     and the two .pth weights from the Real-ESRGAN v0.2.5.0 release):  python scripts/estate/upscale-esrgan.py src esr 0.5
+#  3. Six-second seamless loop, 20-frame crossfade at the seam, cropped to 1920x1080:  python3 scripts/estate/loop-blend.py
+#  4. This script: AV1/WebM then H.264/MP4 at 1080p and 720p, plus the posters.
 set -euo pipefail
-IN="$1"; OUT="${2:-public/demo/estate/media}"
-ffmpeg -y -i "$IN" -t 6 -an -c:v libsvtav1 -crf 31 -preset 5 -g 180 -pix_fmt yuv420p "$OUT/estate-hero-480.webm"
-ffmpeg -y -i "$IN" -t 6 -an -c:v libx264 -crf 31 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-480.mp4"
-# Posters from the first frame: sharp (< 60 kB) and the ~8 kB lite one inlined into the HTML as the first paint.
-ffmpeg -y -i "$IN" -frames:v 1 /tmp/estate-first.png
-python3 - "$OUT" <<'PY'
-import sys
+L="${1:-/tmp/up/loop}"; OUT="${2:-public/demo/estate/media}"
+ffmpeg -y -framerate 30 -i "$L/l%04d.png" -c:v libsvtav1 -crf 46 -preset 5 -g 180 -pix_fmt yuv420p "$OUT/estate-hero-1080.webm"
+ffmpeg -y -framerate 30 -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libsvtav1 -crf 46 -preset 5 -g 180 -pix_fmt yuv420p "$OUT/estate-hero-720.webm"
+ffmpeg -y -framerate 30 -i "$L/l%04d.png" -c:v libx264 -crf 33 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-1080.mp4"
+ffmpeg -y -framerate 30 -i "$L/l%04d.png" -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 30 -preset veryslow -profile:v high -pix_fmt yuv420p -movflags +faststart "$OUT/estate-hero-720.mp4"
+# Posters from the first loop frame: sharp 1280w AVIF (< 60 kB) and the ~8 kB lite one inlined as first paint.
+python3 - "$L/l0000.png" "$OUT" <<'PY'
+import sys, base64, io
 from PIL import Image
-out = sys.argv[1]
-im = Image.open("/tmp/estate-first.png").convert("RGB")
-im.save(f"{out}/estate-poster-848.avif", quality=60, speed=4)
-im.save(f"{out}/estate-poster-848-lite.avif", quality=20, speed=4)
-im.resize((32, 18)).save("/tmp/lqip.webp", quality=40)
+im = Image.open(sys.argv[1]).convert("RGB").resize((1280, 720), Image.LANCZOS); out = sys.argv[2]
+im.save(f"{out}/estate-poster-1280.avif", quality=55, speed=4)
+im.resize((848, 477), Image.LANCZOS).save(f"{out}/estate-poster-1280-lite.avif", quality=20, speed=4)
+b = io.BytesIO(); im.resize((32, 18)).save(b, "WEBP", quality=40)
+open("demo/estate/src/lqip.txt", "w").write(base64.b64encode(b.getvalue()).decode() + "\n")
 PY
-python3 -c "import base64;print(base64.b64encode(open('/tmp/lqip.webp','rb').read()).decode())" > demo/estate/src/lqip.txt
 ls -l "$OUT"/estate-hero-* "$OUT"/estate-poster-*
 echo "Now run: python3 scripts/estate/build-page.py"
