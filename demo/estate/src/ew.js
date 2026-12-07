@@ -12,6 +12,7 @@
   var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var fmt = function (n) { return Math.round(n).toLocaleString("en-GB"); };
   var TOTAL = 40;
+  var ctx = { place: null, invest: null, investTouched: false };
 
   var vw = 0, vh = 0, sy = 0, lastY = 0, docH = 0;
 
@@ -396,17 +397,49 @@
   var ACRES = { "0.25": "¼ acre", "0.5": "½ acre", "1": "1+ acre" };
   var AWORD = { "0.25": "about a quarter acre", "0.5": "about half an acre", "1": "an acre or more" };
   function walkChoice() { var r = $('input[name="ew-walk"]:checked'); return r ? r.value : "0.5"; }
+  /* ---------- WhatsApp: every enquiry is a prefilled message to the farm ---------- */
+  var WA_NUM = "18765206119";
+  var waURL = function (t) { return "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(t); };
+  function waText(kind) {
+    var a = walkChoice(), hi = "Hello Earth Family Farms. ";
+    var extra = "";
+    if (ctx.place) extra += " I'm looking at place " + ctx.place.id + " on the drawing (" + ctx.place.row + ").";
+    if (ctx.invest && ctx.investTouched) extra += " I ran the numbers for " + ctx.invest.word + " as " + ctx.invest.use + ".";
+    if (kind === "place" && ctx.place) {
+      var P = ctx.place;
+      return hi + "I'm interested in place " + P.id + " on the Livity & The Land drawing (" + P.row + "). " +
+        (P.status === "open" ? "Is it still open, and could I arrange a private viewing?"
+          : "It shows as " + P.status + ". Could you tell me if it frees up, and which open places are nearest to it?");
+    }
+    if (kind === "invest" && ctx.invest) {
+      var I = ctx.invest;
+      return hi + "I ran the numbers on the Livity & The Land page: " + I.word + " as " + I.use + ", a land basis of " + I.basis +
+        " at $100k an acre. Could you send the parcel sheet and terms, and confirm water, power and road access?";
+    }
+    if (kind === "faq") return hi + "I have a question about Livity & The Land: ";
+    if (kind === "viewing") {
+      return hi + "I'd like a private viewing at Bonham Spring in " + MONTHS[cur.month - 1] + ", " +
+        (people === 1 ? "just me" : "for " + WORDS[people - 1] + " of us") + ", " + AWORD[a] +
+        " (indicative $" + fmt(+a * 100000) + (a === "1" ? "+" : "") + ")." + extra +
+        " Could you send the survey, the covenant and the plan?";
+    }
+    return hi + "I'd like to request the plan for Livity & The Land at Bonham Spring and arrange a private viewing." + extra;
+  }
+  function waSync() {
+    $$("a[data-wa]").forEach(function (el) {
+      var k = el.dataset.wa;
+      if (k === "place" && !ctx.place) return;
+      el.href = waURL(waText(k));
+    });
+  }
   function summary() {
     var a = walkChoice();
     setText($('[data-ew-q="walk-label"]'), "Ridge place");
     retick($('[data-ew-q="walk"]'), ACRES[a]);
     var tot = $('[data-ew-q="total"]');
     if (tot) retick(tot, "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
-    setText($("[data-ew-summary]"), "A viewing in " + MONTHS[cur.month - 1] + ", for " + WORDS[people - 1] + ", " +
-      AWORD[a] + (w.EW_PLACE ? ", starting at place " + w.EW_PLACE : "") + ". Or call +1 876 520 6119.");
-    var hf = function (n, v) { var el = document.querySelector('.ew-hold-form input[name="' + n + '"]'); if (el) el.value = v; };
-    hf("month", MONTHS[cur.month - 1]); hf("party", String(people)); hf("size", ACRES[a]);
-    hf("indicative", "$" + fmt(+a * 100000) + (a === "1" ? "+" : "")); hf("place", w.EW_PLACE || "");
+    retick($("[data-ew-wa-preview]"), waText("viewing"));
+    waSync();
   }
   function setPeople(n) {
     people = clamp(n, 1, MAXP);
@@ -418,96 +451,18 @@
   steps.forEach(function (b) { b.addEventListener("click", function () { setPeople(people + +b.dataset.step); }); });
   $$('input[name="ew-walk"]').forEach(function (r) { r.addEventListener("change", summary); });
 
-  /* ---------- form ---------- */
-  var hold = $(".ew-hold");
-  var form = $(".ew-hold-form");
-  var fields = $(".ew-fields");
-  var tag = $(".ew-tag");
-  var submit = $(".ew-hold-submit");
-  var note = $("#ew-note"), hint = $("#ew-note-hint");
-  var shake = "b";
-  function fnv(s) {
-    var h = 0x811c9dc5;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    return h.toString(36).toUpperCase().slice(-5).padStart(5, "0");
+  /* ---------- floating WhatsApp pill (phones): after the hero, out of the way of the viewing panel ---------- */
+  var pill = $(".ew-wa-float");
+  if (pill && "IntersectionObserver" in w) {
+    var vis = { top: true, viewings: false, foot: false };
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { vis[e.target.dataset.pill] = e.isIntersecting; });
+      pill.setAttribute("data-show", String(!vis.top && !vis.viewings && !vis.foot));
+    });
+    [["#top", "top"], ["#viewings", "viewings"], [".ew-footer", "foot"]].forEach(function (x) { var el = $(x[0]); if (el) { el.dataset.pill = x[1]; pio.observe(el); } });
   }
-  function err(input, msg) {
-    var f = input.closest(".ew-field");
-    f.setAttribute("data-invalid", String(!!msg));
-    $(".ew-field-error", f).textContent = msg || "";
-    msg ? input.setAttribute("aria-invalid", "true") : input.removeAttribute("aria-invalid");
-    return !msg;
-  }
-  function check(input) {
-    var v = input.value.trim();
-    if (input.name === "name") return err(input, v ? "" : "Tell us who is coming.");
-    if (input.name === "email") return err(input, !v ? "We need an email for the parcel plans." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "That email does not look right.");
-    if (input.name === "note") return err(input, input.value.length > 280 ? "Keep it to 280 characters." : "");
-    if (input.name === "phone") return err(input, !v ? "A number for WhatsApp or a call." : /^[+()\d][\d\s().-]{5,24}$/.test(v) ? "" : "That number does not look right.");
-    return true;
-  }
-  note.addEventListener("input", function () {
-    hint.textContent = note.value.length + " / 280";
-    if (note.closest(".ew-field").getAttribute("data-invalid") === "true") check(note);
-  });
-  $$(".ew-field input, .ew-field textarea", form).forEach(function (i) {
-    i.addEventListener("blur", function () { if (i.value) check(i); });
-    i.addEventListener("input", function () { if (i.closest(".ew-field").getAttribute("data-invalid") === "true") check(i); });
-  });
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (submit.getAttribute("data-busy") === "true") return;
-    var bad = $$(".ew-field input, .ew-field textarea", form).filter(function (i) { return !check(i); });
-    if (bad.length) {
-      shake = shake === "a" ? "b" : "a";
-      if (!RM) fields.setAttribute("data-shake", shake);
-      bad[0].focus();
-      return;
-    }
-    submit.setAttribute("data-busy", "true");
-    submit.setAttribute("aria-disabled", "true");
-    var alertEl = $(".ew-form-alert");
-    alertEl.hidden = true;
-    var done = function () { submit.setAttribute("data-busy", "false"); submit.removeAttribute("aria-disabled"); };
-    var fail = function () {
-      done();
-      alertEl.innerHTML = 'That did not go through. Please try again, or call or WhatsApp <a href="tel:+18765206119">+1 876 520 6119</a>.';
-      alertEl.hidden = false;
-    };
-    var ctl = "AbortController" in w ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
-    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(to); if (!r.ok) throw new Error(String(r.status)); return r; })
-      .then(function () {
-      done();
-      var name = $("#ew-name").value.trim(), first = name.split(/\s+/)[0];
-      var ref = "EF-" + fnv(name.toLowerCase() + "|" + $("#ew-email").value.trim().toLowerCase() + "|" + cur.month + "|" + people);
-      var acre = ACRES[walkChoice()];
-      tag.innerHTML =
-        '<div class="ew-tag-card"><span class="ew-tag-hole" aria-hidden="true"></span>' +
-        '<svg class="ew-tag-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 28V14.5L16 4l12 10.5V28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="ew-mark-door" x="15.5" y="17" width="7" height="11" rx="0.8"/></svg>' +
-        '<p class="ew-post">Viewing reference</p><p class="ew-tag-ref"></p>' +
-        '<p class="ew-tag-stay"></p><span class="ew-tag-stamp" aria-hidden="true">Noted</span></div>' +
-        '<h3 class="ew-display ew-tag-title"></h3>' +
-        '<p class="ew-tag-copy">Your request is with the farm. The masterplan and parcel sheet follow by email, and we will be in touch on WhatsApp to set a viewing date.</p>' +
-        '<button type="button" class="ew-link">Change the details</button>';
-      $(".ew-tag-ref", tag).textContent = ref;
-      $(".ew-tag-stay", tag).textContent = MONTHS[cur.month - 1].slice(0, 3) + " · " + people + (people === 1 ? " person" : " people") + " · " + acre.replace(" acre", " ac");
-      $(".ew-tag-title", tag).textContent = "Received, " + first + ". The plan is on its way.";
-      $("button", tag).addEventListener("click", function () {
-        hold.setAttribute("data-state", "idle");
-        tag.hidden = true;
-        $("#ew-name").focus();
-      });
-      hold.setAttribute("data-state", "success");
-      tag.hidden = false;
-      tag.focus({ preventScroll: true });
-      form.reset(); w.EW_PLACE = ""; summary();
-    }).catch(function () { clearTimeout(to); fail(); });
-  });
-  fields.addEventListener("animationend", function () { fields.removeAttribute("data-shake"); });
 
-  /* ---------- the drawing: filter + pick a place, hand it to the form ---------- */
+  /* ---------- the drawing: filter + pick a place, ask about it on WhatsApp ---------- */
   var plan = $(".ew-plan");
   if (plan) {
     var ROW = { A: "Row A · top of the ridge", B: "Row B · upper slope", C: "Row C · mid slope", D: "Row D · by the gate" };
@@ -535,18 +490,11 @@
         retick($('[data-pc="id"]', card), id);
         setText($('[data-pc="status"]', card), ST[st]);
         setText($('[data-pc="copy"]', card), VIEW[r] + " About a quarter to half an acre, sited to the plan as drawn.");
-        ask.disabled = st !== "open";
-        setText($(".ew-btn-label", ask), st === "open" ? "Ask about " + id : "Pick an open place to ask");
+        ctx.place = { id: id, row: ROW[r].replace(" · ", ", ").replace(/^Row (\w)/, "row $1"), status: st };
+        ask.removeAttribute("aria-disabled");
+        setText($(".ew-btn-label", ask), st === "open" ? "Ask about " + id + " on WhatsApp" : "Ask if " + id + " frees up");
+        summary();
       });
-    });
-    ask.addEventListener("click", function () {
-      if (!picked || picked.dataset.status !== "open") return;
-      w.EW_PLACE = picked.dataset.plot;
-      summary();
-      var t = $("#viewings");
-      if (w.EW && w.EW.l) w.EW.l.scrollTo(t, { offset: -40 });
-      else t.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
-      setTimeout(function () { var n = $("#ew-name"); if (!n) return; var r = n.getBoundingClientRect(); n.focus({ preventScroll: r.top > 60 && r.bottom < innerHeight - 40 }); }, RM ? 0 : 1100);
     });
   }
 
@@ -573,12 +521,15 @@
       retick(inv("gain"), "$" + fmt(y5 - basis));
       retick(inv("income"), "$" + fmt(basis * y / 100));
       setText(inv("yield"), y + "% illustrative gross yield");
+      var useEl = $('input[name="ew-use"]:checked'), uname = useEl ? $("b", useEl.parentNode).textContent.toLowerCase() : "an eco-villa retreat";
+      ctx.invest = { word: word, use: (/^[aeiou]/.test(uname) ? "an " : "a ") + uname, basis: "$" + fmt(basis) };
       var top = +rng.max * 25000 * Math.pow(1.05, 5);
       bars.forEach(function (b, i) { b.style.setProperty("--h", Math.max(0.06, Math.sqrt(basis * Math.pow(1.05, i) / top)).toFixed(3)); });
     };
-    rng.addEventListener("input", calc);
-    $$('input[name="ew-use"]').forEach(function (r) { r.addEventListener("change", calc); });
-    calc();
+    var onInv = function () { ctx.investTouched = true; calc(); summary(); };
+    rng.addEventListener("input", onInv);
+    $$('input[name="ew-use"]').forEach(function (r) { r.addEventListener("change", onInv); });
+    calc(); waSync();
   }
 
   /* ---------- Lenis (loaded last by the boot script) ---------- */

@@ -28,8 +28,9 @@ Edit the sources in `demo/estate/src/`, then run `python3 scripts/estate/build-p
 Header readout (minutes to the pavilion, signal bars) driven by the walk posts; sticky hero with scroll and pointer parallax;
 walk with reached posts and the walked counter; 400svh threshold: the aerial drifts in slightly (max 6%) and the interior opens from a window to the full frame, three caption beats;
 inventory, count-ups and marquee; seasons tabs + month ruler (daylight computed for 18.4° N) linked to the viewing
-panel; logbook pointer light; viewing panel (month, party, acreage with an indicative quote at $100k an acre); demo form with validation, shake, busy bar and a
-viewing tag. Menu with focus trap and Escape. Reduced motion: no video, no Lenis, no scroll-driven transforms, the
+panel; logbook pointer light; viewing panel (month, party, acreage with an indicative quote at $100k an acre) that writes a WhatsApp message in a live chat preview.
+No forms: every enquiry (header, hero, menu, drawing places, invest numbers, questions, viewing panel, phone pill) opens
+wa.me/18765206119 with a prefilled message carrying what the visitor picked. Links work without JS with a generic message. Menu with focus trap and Escape. Reduced motion: no video, no Lenis, no scroll-driven transforms, the
 threshold stacks as plain images, reveals shown.
 
 ## Assets
