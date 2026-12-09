@@ -479,3 +479,52 @@
 .ew-wa-float[data-show="true"] { transition-delay: 0s; }
 .ew-wa-float:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 3px; }
 @media (min-width: 900px) { .ew-wa-float { display: none; } }
+
+/* ---------- chapter rail (desktop) ---------- */
+.ew-rail { display: none; }
+@media (min-width: 1100px) {
+  .ew-rail { position: fixed; right: 10px; top: 50%; z-index: 40; display: grid; gap: 2px; padding: 8px 3px; transform: translateY(-50%);
+    border-radius: 14px; background: rgba(25,27,24,.42); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px -18px rgba(0,0,0,.6);
+    transition: opacity .4s var(--ease-out), transform .5s var(--ease-out-expo), visibility 0s linear .5s; }
+  .ew-rail[data-show="false"] { opacity: 0; visibility: hidden; transform: translate(14px, -50%); }
+  .ew-rail[data-show="true"] { transition-delay: 0s; }
+  .ew-rail a { position: relative; display: grid; grid-template-columns: auto; justify-items: end; align-items: center; height: 22px; padding: 0 4px; color: rgba(244,245,241,.6); }
+  .ew-rail i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; transition: transform .3s var(--ease-spring), background-color .2s; grid-area: 1 / 1; }
+  .ew-rail-n { display: none; }
+  .ew-rail-label { position: absolute; right: calc(100% + 14px); top: 50%; white-space: nowrap; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 8px; background: var(--color-char); color: var(--color-fog); pointer-events: none;
+    opacity: 0; transform: translate(6px, -50%); transition: opacity .2s var(--ease-out), transform .3s var(--ease-out-expo); }
+  .ew-rail a:hover, .ew-rail a:focus-visible { color: var(--color-fog); }
+  .ew-rail a:hover .ew-rail-label, .ew-rail a:focus-visible .ew-rail-label { opacity: 1; transform: translate(0, -50%); }
+  .ew-rail a[aria-current] { color: var(--color-glow); }
+  .ew-rail a[aria-current] i { transform: scale(1.7); }
+  .ew-rail a:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; border-radius: 6px; }
+}
+@media (prefers-reduced-transparency: reduce) { .ew-rail { background: var(--color-char); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- share a place ---------- */
+.ew-plot-share { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 0; background: none; border: 0; color: var(--color-stone); cursor: pointer;
+  font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
+.ew-plot-share[hidden] { display: none; }
+.ew-plot-share svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.ew-plot-share:hover { color: var(--color-char); text-decoration-color: currentColor; }
+.ew-plot-share[data-done] { color: var(--color-char); }
+.ew-plot-share:focus-visible { outline: 2px solid var(--color-char); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- WhatsApp preview: the farm is typing ---------- */
+.ew-wa-typing { display: none; margin: 0; justify-self: end; gap: 5px; padding: 14px 16px; border-radius: 14px; border-top-right-radius: 4px; background: var(--color-pine); }
+.ew-wa-typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(25,27,24,.55); }
+.ew-wa-chat[data-typing] .ew-wa-typing { display: inline-flex; }
+.ew-wa-chat[data-typing] .ew-wa-out { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ew-wa-typing i { animation: ew-dot 1s var(--ease-in-out) infinite; }
+  .ew-wa-typing i:nth-child(2) { animation-delay: .15s; }
+  .ew-wa-typing i:nth-child(3) { animation-delay: .3s; }
+}
+@keyframes ew-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* ---------- the farm's clock ---------- */
+.ew-footer-meta { flex-wrap: wrap; }
+.ew-footer-clock { flex: 1 0 100%; opacity: .72; margin-top: 6px; }
+.ew-footer-clock:empty { display: none; }

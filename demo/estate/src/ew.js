@@ -198,6 +198,7 @@
     sections.forEach(function (s) { if (s && s.getBoundingClientRect().top < vh * 0.45) id = s.id; });
     if (sy < heroH * 0.5) id = "none";
     setNav(id);
+    railTick();
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   function measure() {
@@ -432,13 +433,22 @@
       el.href = waURL(waText(k));
     });
   }
+  var typeT, typed = false;
+  function typeTo(t) {
+    var el = $("[data-ew-wa-preview]"); if (!el || el.textContent === t) return;
+    var chat = el.parentNode;
+    if (!typed || RM) { typed = true; el.textContent = t; return; }
+    chat.setAttribute("data-typing", "true");
+    clearTimeout(typeT);
+    typeT = setTimeout(function () { chat.removeAttribute("data-typing"); retick(el, t); }, 650);
+  }
   function summary() {
     var a = walkChoice();
     setText($('[data-ew-q="walk-label"]'), "Ridge place");
     retick($('[data-ew-q="walk"]'), ACRES[a]);
     var tot = $('[data-ew-q="total"]');
     if (tot) retick(tot, "$" + fmt(+a * 100000) + (a === "1" ? "+" : ""));
-    retick($("[data-ew-wa-preview]"), waText("viewing"));
+    typeTo(waText("viewing"));
     waSync();
   }
   function setPeople(n) {
@@ -530,6 +540,82 @@
     rng.addEventListener("input", onInv);
     $$('input[name="ew-use"]').forEach(function (r) { r.addEventListener("change", onInv); });
     calc(); waSync();
+  }
+
+  /* ---------- chapter rail (desktop): where you are on the page ---------- */
+  var rail = $(".ew-rail"), railLinks = rail ? $$("a", rail) : [], railCur = "", railShow = "";
+  var railSecs = railLinks.map(function (a) { return d.getElementById(a.dataset.rail); });
+  function railTick() {
+    if (!rail || !vw || vw < 1100) return;
+    var id = "";
+    railSecs.forEach(function (s) { if (s && s.getBoundingClientRect().top < vh * 0.5) id = s.id; });
+    var foot = $(".ew-footer"), show = String(sy > heroH * 0.85 && !(foot && foot.getBoundingClientRect().top < vh * 0.6));
+    if (show !== railShow) { railShow = show; rail.setAttribute("data-show", show); }
+    if (id !== railCur) {
+      railCur = id;
+      railLinks.forEach(function (a) { a.dataset.rail === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+    }
+  }
+
+  /* ---------- the farm's clock: local time and today's sunset at Bonham Spring (UTC-5, no DST) ---------- */
+  var clockEls = $$("[data-ew-clock]"), localEls = $$("[data-ew-local]");
+  function farmNow() { var n = new Date(); return new Date(n.getTime() + n.getTimezoneOffset() * 60000 - 5 * 3600000); }
+  function hm(mins) {
+    mins = Math.round(mins); var h = Math.floor(mins / 60) % 24, m = mins % 60;
+    return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " am" : " pm");
+  }
+  function sunset(t) {
+    var start = new Date(t.getFullYear(), 0, 0), doy = Math.floor((t - start) / 86400000);
+    var g = 2 * Math.PI / 365 * (doy - 1);
+    var eot = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
+    var lat = 18.4 * Math.PI / 180, zen = 90.833 * Math.PI / 180;
+    var ha = Math.acos(Math.cos(zen) / (Math.cos(lat) * Math.cos(dec)) - Math.tan(lat) * Math.tan(dec)) * 180 / Math.PI;
+    return 720 - 4 * (-77.1 - ha) - eot - 300; /* minutes after local midnight, UTC-5 */
+  }
+  function clock() {
+    var t = farmNow(), now = t.getHours() * 60 + t.getMinutes(), ss = sunset(t);
+    var txt = hm(now) + " at the farm";
+    localEls.forEach(function (el) { setText(el, txt); });
+    var tail = now < ss - 5 ? "sunset " + hm(ss) : now < ss + 30 ? "the sun is going down" : "after dark on the ridge";
+    clockEls.forEach(function (el) { setText(el, hm(now) + " at the farm · " + tail); });
+  }
+  if (clockEls.length || localEls.length) { clock(); setInterval(clock, 30000); }
+
+  /* ---------- share a place: #place-B3 opens the drawing with it picked ---------- */
+  var share = $(".ew-plot-share");
+  var buzz = function () { if (navigator.vibrate && !RM && !FINE) { try { navigator.vibrate(8); } catch (e) {} } };
+  $$(".ew-plot").forEach(function (b) {
+    b.addEventListener("click", function () {
+      buzz();
+      try { history.replaceState(null, "", "#place-" + b.dataset.plot); } catch (e) {}
+      if (share) { share.hidden = false; share.removeAttribute("data-done"); setText($("[data-share-label]", share), "Share " + b.dataset.plot); }
+    });
+  });
+  $$(".ew-step, .ew-chip, .ew-segment-option input").forEach(function (el) { el.addEventListener(el.tagName === "INPUT" ? "change" : "click", buzz); });
+  if (share) share.addEventListener("click", function () {
+    var id = ctx.place && ctx.place.id; if (!id) return;
+    var url = location.origin + location.pathname + "#place-" + id;
+    var done = function (msg) { share.setAttribute("data-done", "true"); setText($("[data-share-label]", share), msg); };
+    if (navigator.share && !FINE) {
+      navigator.share({ title: "Place " + id + " · Livity & The Land", text: "Place " + id + " on the Earth Family Farms drawing, Bonham Spring.", url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { done("Link copied"); }, function () { done(url); });
+    } else done(url);
+  });
+  var deep = /^#place-([A-D][1-4])$/i.exec(location.hash);
+  if (deep) {
+    var pb = $('.ew-plot[data-plot="' + deep[1].toUpperCase() + '"]');
+    if (pb) {
+      pb.click();
+      root.setAttribute("data-ew-layout", "all");
+      var go = function () {
+        measure();
+        var t = $("#drawing"), y = t.getBoundingClientRect().top + w.scrollY - 72;
+        if (w.EW && w.EW.l) w.EW.l.scrollTo(y, { immediate: true }); else w.scrollTo({ top: y, behavior: "auto" });
+      };
+      d.readyState === "complete" ? requestAnimationFrame(go) : w.addEventListener("load", function () { requestAnimationFrame(go); });
+    }
   }
 
   /* ---------- Lenis (loaded last by the boot script) ---------- */
