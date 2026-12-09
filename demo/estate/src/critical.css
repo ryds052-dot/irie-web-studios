@@ -157,7 +157,7 @@ html.ew-locked { overflow: hidden; }
 .ew-hero-actions .ew-btn { padding-inline: 1.2em; }
 .ew-hero-tag { justify-content: flex-end; }
 .ew-hero-tag-label, .ew-hero-tag-line { display: none; }
-.ew-hero-scrim { background: linear-gradient(rgba(25, 27, 24, 0.84) 0%, rgba(25, 27, 24, 0.62) 34%, rgba(0, 0, 0, 0) 56%), linear-gradient(rgba(0, 0, 0, 0) 74%, rgba(25, 27, 24, 0.92) 100%); }
+.ew-hero-scrim { background: linear-gradient(rgba(25, 27, 24, 0.84) 0%, rgba(25, 27, 24, 0.7) 30%, rgba(25, 27, 24, 0.62) 52%, rgba(25, 27, 24, 0.22) 70%, rgba(25, 27, 24, 0.5) 86%, rgba(25, 27, 24, 0.92) 100%); }
 .ew-hero-facts dt { letter-spacing: 0.04em; }
 }
 .ew-walk { z-index: 1; padding: clamp(84px, 12vw, 168px) var(--ew-gutter) clamp(72px, 9vw, 130px); background: var(--color-fir); color: var(--color-mist); position: relative; }
@@ -258,3 +258,13 @@ html.ew-locked { overflow: hidden; }
 .ew-plank :is(a, button):focus-visible { outline: 2px solid var(--color-glow); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 479px) { .ew-plank { padding-left: 16px; min-height: 60px; } .ew-readout { padding: 6px 12px; } .ew-readout-text { min-width: 0; } }
 @media (prefers-reduced-transparency: reduce) { .ew-plank { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(22,25,21,.92); } .ew-header:not([data-state="top"]) .ew-plank { background: var(--color-fog); } }
+
+/* cinematic open: letterbox bars part as the hero comes up */
+.ew-letterbox { display: none; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .ew-letterbox { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .ew-letterbox i { position: absolute; left: 0; right: 0; height: 13svh; background: #0d0f0c; animation: ew-lb 1.5s cubic-bezier(.76,0,.24,1) .45s both; }
+  .ew-letterbox i:first-child { top: 0; transform-origin: top; }
+  .ew-letterbox i:last-child { bottom: 0; transform-origin: bottom; }
+}
+@keyframes ew-lb { 0% { transform: scaleY(1); } 100% { transform: scaleY(0); } }

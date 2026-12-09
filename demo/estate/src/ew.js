@@ -32,7 +32,7 @@
     $$(".ew-walk-photo, .ew-threshold, .ew-room-photo, .ew-season-frame, .ew-plate-band").forEach(function (el) { lio.observe(el); });
   } else lazy.forEach(show);
 
-  /* ---------- reveals, count-ups, marquee ---------- */
+  /* ---------- reveals and count-ups ---------- */
   function countUp(el) {
     var to = +el.dataset.count, suf = el.dataset.suffix || "", out = el.firstElementChild;
     if (!out || RM || !to) return;
@@ -54,10 +54,6 @@
       });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.01 });
     $$("[data-reveal], .ew-absent-item").forEach(function (el) { rio.observe(el); });
-    var mio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.setAttribute("data-running", e.isIntersecting ? "true" : "false"); });
-    });
-    $$(".ew-marquee").forEach(function (el) { mio.observe(el); });
   } else {
     $$("[data-reveal], .ew-absent-item").forEach(function (el) { el.setAttribute("data-in", "true"); });
   }
@@ -221,7 +217,7 @@
   });
   if ("ResizeObserver" in w) new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(measure, 120); }).observe(d.body);
 
-  /* ---------- pointer: hero lean, magnetic button, logbook light ---------- */
+  /* ---------- pointer: hero lean, magnetic button ---------- */
   if (FINE && !RM) {
     var lean = 0;
     hero.addEventListener("pointermove", function (e) {
@@ -245,13 +241,6 @@
         m.style.transition = "transform .9s cubic-bezier(.34,1.56,.64,1)";
         m.style.transform = "";
         if (inner) inner.style.transform = "";
-      });
-    });
-    $$(".ew-entry").forEach(function (en) {
-      en.addEventListener("pointermove", function (e) {
-        var r = en.getBoundingClientRect();
-        en.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
-        en.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
       });
     });
   }
@@ -616,6 +605,78 @@
       };
       d.readyState === "complete" ? requestAnimationFrame(go) : w.addEventListener("load", function () { requestAnimationFrame(go); });
     }
+  }
+
+  /* ---------- survey lamp: a warm light follows the pointer over the drawing ---------- */
+  var board = $(".ew-plan-board");
+  if (board && FINE && !RM) {
+    var lampF = 0;
+    board.addEventListener("pointermove", function (e) {
+      if (lampF) return;
+      lampF = requestAnimationFrame(function () {
+        lampF = 0;
+        var r = board.getBoundingClientRect();
+        board.style.setProperty("--lx", (e.clientX - r.left).toFixed(0) + "px");
+        board.style.setProperty("--ly", (e.clientY - r.top).toFixed(0) + "px");
+        board.setAttribute("data-lamp", "");
+      });
+    });
+    board.addEventListener("pointerleave", function () { board.removeAttribute("data-lamp"); });
+  }
+
+  /* ---------- fire pavilion: a breathing glow, and embers that rise only while the plate is on screen ---------- */
+  var bandFig = $(".ew-plate-band-fig");
+  if (bandFig) {
+    var glow = d.createElement("div"); glow.className = "ew-plate-band-glow"; glow.setAttribute("aria-hidden", "true");
+    bandFig.insertBefore(glow, bandFig.querySelector("figcaption"));
+  }
+  if (bandFig && !RM && w.IntersectionObserver) {
+    var cv = d.createElement("canvas"), cx2 = cv.getContext("2d"), embers = [], emRun = false, emRAF = 0, cw = 0, ch = 0, last = 0;
+    cv.className = "ew-embers"; cv.setAttribute("aria-hidden", "true");
+    bandFig.insertBefore(cv, bandFig.querySelector("figcaption"));
+    var DPR = Math.min(w.devicePixelRatio || 1, 1.5), N = w.innerWidth < 700 ? 30 : 64;
+    var spawn = function (e, fresh) {
+      e.x = cw * (0.3 + Math.random() * 0.4) + (Math.random() - 0.5) * cw * 0.12;
+      e.y = fresh ? ch * (0.55 + Math.random() * 0.45) : ch * (0.86 + Math.random() * 0.1);
+      e.vy = -(18 + Math.random() * 42); e.vx = (Math.random() - 0.5) * 10;
+      e.r = 0.9 + Math.random() * 2.2; e.life = 0; e.max = 2.2 + Math.random() * 3.4; e.ph = Math.random() * 6.28;
+      return e;
+    };
+    var sprite = d.createElement("canvas"); sprite.width = sprite.height = 32;
+    (function () {
+      var sc = sprite.getContext("2d"), g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, "rgba(255,214,150,1)"); g.addColorStop(0.35, "rgba(255,140,50,.55)"); g.addColorStop(1, "rgba(255,90,20,0)");
+      sc.fillStyle = g; sc.fillRect(0, 0, 32, 32);
+    })();
+    var size = function () {
+      cw = bandFig.clientWidth; ch = bandFig.clientHeight;
+      cv.width = Math.round(cw * DPR); cv.height = Math.round(ch * DPR);
+      cx2.setTransform(DPR, 0, 0, DPR, 0, 0);
+    };
+    var tick = function (t) {
+      var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      cx2.clearRect(0, 0, cw, ch);
+      cx2.globalCompositeOperation = "lighter";
+      for (var i = 0; i < embers.length; i++) {
+        var e = embers[i];
+        e.life += dt; e.ph += dt * 2.2;
+        e.x += (e.vx + Math.sin(e.ph) * 9) * dt; e.y += e.vy * dt;
+        var k = e.life / e.max;
+        if (k >= 1 || e.y < -10) { spawn(e, false); continue; }
+        cx2.globalAlpha = (k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85) * 0.9;
+        var sz = e.r * 8;
+        cx2.drawImage(sprite, e.x - sz / 2, e.y - sz / 2, sz, sz);
+      }
+      if (emRun) emRAF = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting && !RM;
+      if (on && !emRun) {
+        if (!embers.length) { size(); for (var i = 0; i < N; i++) embers.push(spawn({}, true)); }
+        emRun = true; last = 0; emRAF = requestAnimationFrame(tick);
+      } else if (!on && emRun) { emRun = false; cancelAnimationFrame(emRAF); }
+    }, { rootMargin: "80px 0px" }).observe(bandFig);
+    w.addEventListener("resize", function () { if (embers.length) size(); });
   }
 
   /* ---------- Lenis (loaded last by the boot script) ---------- */
