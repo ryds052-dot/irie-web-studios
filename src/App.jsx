@@ -6,6 +6,7 @@ import Layout from "./components/Layout";
 import Premium from "./components/Premium";
 import FxLayer from "./components/FxLayer";
 import Home from "./pages/Home";
+import { MARKETS } from "./data/markets";
 
 const WorkIndex = lazy(() => import("./pages/WorkIndex"));
 const CaseStudy = lazy(() => import("./pages/CaseStudy"));
@@ -13,6 +14,7 @@ const Services = lazy(() => import("./pages/Services"));
 const Studio = lazy(() => import("./pages/Studio"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const MarketPage = lazy(() => import("./pages/MarketPage"));
 // concept client builds render without the Irie chrome
 const Saltgrass = lazy(() => import("./demo/saltgrass/Saltgrass"));
 
@@ -69,6 +71,7 @@ function Site() {
               <Route path="/studio" element={<Studio />} />
               <Route path="/pricing" element={<Navigate to="/services" replace />} />
               <Route path="/contact" element={<ContactPage />} />
+              {MARKETS.map((m) => <Route key={m.path} path={m.path} element={<MarketPage />} />)}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

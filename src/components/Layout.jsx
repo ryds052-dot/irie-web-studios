@@ -1,6 +1,7 @@
 import { WHATSAPP, WHATSAPP_DISPLAY, PHONE, PHONE_DISPLAY } from "../lib/site";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { MARKETS } from "../data/markets";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -103,6 +104,14 @@ export default function Layout({ children }) {
               <span className="foot-val">iriewebstudios@iriewebstudios.com</span>
             </a>
           </div>
+          <nav className="foot-contact mt-10" aria-label="Where we work">
+            {MARKETS.map((m) => (
+              <Link key={m.path} to={m.path} className="foot-row">
+                <span className="foot-lab">{m.label}</span>
+                <span className="foot-val">{m.nav}</span>
+              </Link>
+            ))}
+          </nav>
           <div className="foot-base">
             <span>IRIE. Kingston 6, Jamaica</span>
             <span>&copy; {new Date().getFullYear()}</span>

@@ -5,6 +5,7 @@ const SITE = "https://iriewebstudios.com";
 const base = fs.readFileSync("dist/index.html", "utf8");
 
 const { PROJECTS } = await import("./src/data/projects.js");
+const { MARKETS } = await import("./src/data/markets.js");
 
 const FAQ = [
   ["How long is a build?", "A landing page is 7 days, fixed date in writing before you pay a dollar. Bigger builds get quoted to the day."],
@@ -25,7 +26,7 @@ const offers = [
 const pages = [
   { p: "/", t: "Hand-Coded Websites, Launched in 7 Days | Irie Web Studios", d: "Websites that look expensive, launched in 7 days from US$285. Written scope, full ownership. For the US, UK, Canada and Jamaica. Book a free 15 min call." },
   { p: "/work", t: "Web Design Portfolio Jamaica - Selected Work | Irie Web Studios", d: "Preview builds with the brief, the approach and the result. Private land viewings, WhatsApp ordering and a boutique hotel, built in Kingston, Jamaica." },
-  { p: "/services", t: "Web Design Kingston Jamaica - Services and Rates | Irie Web Studios", d: "Websites US$285, launched in 7 days. Every rate is printed on this page in US$: web, brand, SEO, security and more. Quoted in writing before you pay." },
+  { p: "/services", t: "Website Prices and Services in US$ | Irie Web Studios", d: "Websites US$285, launched in 7 days. Every rate is printed on this page in US$: web, brand, SEO, security and more. Quoted in writing before you pay." },
   { p: "/studio", t: "The Studio - Irie Web Studios", d: "Ryder Lee engineers every build, Nelson Denny runs the front of house. Two people in Kingston, Jamaica. No account managers, no juniors." },
   { p: "/contact", t: "Contact - Irie Web Studios", d: "Tell us what you are building. Kingston, Jamaica. Replies within one business day." },
   ...PROJECTS.map((pr) => ({
@@ -34,6 +35,7 @@ const pages = [
     d: pr.brief,
     h1: pr.title,
   })),
+  ...MARKETS.map((m) => ({ p: m.path, t: m.title, d: m.description, h1: m.h1.join(" "), market: m })),
   // concept builds: own look, no Irie boot screen, kept out of search
   { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | Irie Web Studios", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by Irie Web Studios.", demo: true },
 ];
@@ -46,9 +48,16 @@ const NAV = [["/", "Home"], ["/work", "Work"], ["/services", "Services"], ["/stu
 // in the first HTML response. React's createRoot replaces it on load, and the
 // boot screen covers it until then, so visitors never see it.
 const body = (o) => {
-  const links = [...NAV, ...PROJECTS.map((pr) => [`/work/${pr.slug}`, pr.title])]
+  const links = [...NAV, ...MARKETS.map((m) => [m.path, m.nav]), ...PROJECTS.map((pr) => [`/work/${pr.slug}`, pr.title])]
     .map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("");
-  return `<main><h1>${esc(o.h1 || o.t.split(" | ")[0].split(" - ")[0])}</h1><p>${esc(o.d)}</p><nav aria-label="Site"><ul>${links}</ul></nav></main>`;
+  // market pages carry their full copy, so the first response is the real page
+  const m = o.market;
+  const content = m
+    ? `<p>${esc(m.lede)}</p>` +
+      m.sections.map((s) => `<section><h2>${esc(s.h2)}</h2><ul>${s.rows.map(([n, t, to]) => `<li>${to ? `<a href="${to}">${esc(n)}</a>` : `<strong>${esc(n)}</strong>`}: ${esc(t)}</li>`).join("")}</ul></section>`).join("") +
+      `<section><h2>Questions</h2>${m.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>`
+    : `<p>${esc(o.d)}</p>`;
+  return `<main><h1>${esc(o.h1 || o.t.split(" | ")[0].split(" - ")[0])}</h1>${content}<nav aria-label="Site"><ul>${links}</ul></nav></main>`;
 };
 
 const head = (o) => {
@@ -64,6 +73,15 @@ const head = (o) => {
       { "@type": "ListItem", position: 1, name: "Work", item: SITE + "/work" },
       { "@type": "ListItem", position: 2, name: o.t.split(" - ")[0], item: SITE + o.p },
     ]});
+  }
+  if (o.market) {
+    const m = o.market;
+    ld.push({ "@context": "https://schema.org", "@type": "Service", name: m.nav, serviceType: m.service, url: SITE + m.path, description: m.description, areaServed: m.areaServed, provider: { "@id": SITE + "/#studio" } });
+    ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+      { "@type": "ListItem", position: 2, name: m.nav, item: SITE + m.path },
+    ]});
+    ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: m.faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   }
   return ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join("");
 };

@@ -16,7 +16,7 @@ export default function Services() {
   return (
     <>
       <Seo
-        title="Web Design Kingston Jamaica - Services and Rates | Irie Web Studios"
+        title="Website Prices and Services in US$ | Irie Web Studios"
         description="Websites US$285, launched in 7 days. Every rate is printed on this page in US$: web, brand, SEO, security and more. Quoted in writing before you pay."
         path="/services"
       />
