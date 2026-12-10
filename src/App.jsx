@@ -36,7 +36,9 @@ class ErrorBoundary extends Component {
 
 function Fallback() {
   return (
-    <div style={{ padding: 40, color: "#f4f3ef", fontFamily: "monospace" }}>loading...</div>
+    // full height so the footer stays below the fold while a page chunk loads,
+    // instead of jumping down when it arrives (layout shift)
+    <div style={{ minHeight: "100vh", padding: 40, color: "#f4f3ef", fontFamily: "monospace" }}>loading...</div>
   );
 }
 
