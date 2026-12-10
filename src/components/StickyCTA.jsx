@@ -18,7 +18,7 @@ export default function StickyCTA() {
   if (closed) return null;
 
   return (
-    <div className={"sticky-cta" + (show ? " in" : "")} aria-hidden={!show}>
+    <div className={"sticky-cta" + (show ? " in" : "")} aria-hidden={!show} inert={!show}>
       <a
         href={WA}
         target="_blank"

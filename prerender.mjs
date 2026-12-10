@@ -6,18 +6,12 @@ const base = fs.readFileSync("dist/index.html", "utf8");
 
 const { PROJECTS } = await import("./src/data/projects.js");
 
-const FAQ = [
-  ["How long is a build?", "A landing page is 7 days, fixed date in writing before you pay a dollar. Bigger builds get quoted to the day."],
-  ["Small budget?", "The US$285 landing page is the floor. Under that we will point you somewhere useful."],
-  ["Who does the work?", "Two people, both named, both on WhatsApp. One builds, one runs the brief."],
-  ["Do I own it?", "Completely. Code, domain, files and accounts are yours at launch."],
-  ["Changes later?", "Three rounds included. After that US$45 a round, or a care plan."],
-];
+const { FAQS: FAQ } = await import("./src/data/faqs.js");
 
 const offers = [
-  ["Launch", "285", "One offer, one page, launched this month."],
-  ["Signature", "985", "So you look like the biggest name in the room."],
-  ["Commerce", "2165", "Sell direct and keep the cut marketplaces take."],
+  ["Launch", "285", "Get your business online fast with a clean, high-impact, professional site."],
+  ["Presence", "985", "A fuller website that showcases your business, services, and brand authority."],
+  ["Store", "2165", "Sell your products online with your own automated, frictionless store."],
 ];
 
 // Titles and descriptions match what each page's <Seo> sets after it loads,
@@ -57,7 +51,8 @@ const head = (o) => {
     ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   }
   if (o.p === "/services") {
-    ld.push({ "@context": "https://schema.org", "@type": "OfferCatalog", name: "Web design packages", itemListElement: offers.map(([n, price, desc]) => ({ "@type": "Offer", name: n, description: desc, price, priceCurrency: "USD", url: SITE + "/contact" })) });
+    // names and descriptions must match the packages shown on /services
+    ld.push({ "@context": "https://schema.org", "@type": "OfferCatalog", "@id": SITE + "/services#catalog", name: "Website packages", provider: { "@id": SITE + "/#studio" }, itemListElement: offers.map(([n, price, desc]) => ({ "@type": "Offer", name: n, description: desc, price, priceCurrency: "USD", url: SITE + "/services", itemOffered: { "@type": "Service", name: n + " website", serviceType: "Web design", areaServed: "Worldwide" } })) });
   }
   if (o.p.startsWith("/work/")) {
     ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -93,6 +88,18 @@ for (const o of pages) {
   count++;
 }
 console.log("prerendered", count, "routes");
+
+// Vercel serves dist/404.html, with a real 404 status, for any URL that has no
+// file. Without it visitors got Vercel's bare error page. React then renders
+// the site's own NotFound page over it.
+{
+  const nf = base
+    .replace(/<title>[^<]*<\/title>/, "<title>404 - Irie Web Studios</title>")
+    .replace(/(<meta name="description" content=")[^"]*(")/, (m, a, b) => a + "That page does not exist." + b)
+    .replace(/<link rel="canonical"[^>]*>\s*/, "")
+    .replace("</head>", '<meta name="robots" content="noindex" /></head>');
+  fs.writeFileSync("dist/404.html", nf);
+}
 
 // sitemap is generated from the same list, so every indexable route is in it
 const today = new Date().toISOString().slice(0, 10);
