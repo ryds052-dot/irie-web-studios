@@ -40,8 +40,8 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Kingston Web Design for Businesses That Need Bookings | Irie Web Studios"
-        description="One page, hand-coded in Kingston, launched in seven days. US$285, fixed and quoted in writing. Full ownership at launch."
+        title="Hand-Coded Websites, Launched in 7 Days | Irie Web Studios"
+        description="Websites that look expensive, launched in 7 days from US$285. Written scope, full ownership. For the US, UK, Canada and Jamaica. Book a free 15 min call."
         path="/"
       />
 
