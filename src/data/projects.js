@@ -11,10 +11,10 @@ export const PROJECTS = [
       "A 100-acre highland estate in Ocho Rios selling parcels before anything is built. No public checkout, no marketplace listing. Viewings are arranged privately, so the site has to make the land legible before anyone drives up the hill.",
     approach: [
       "Phasing plan and parcel map shown without putting prices on the open web.",
-      "Lot detail sits behind a short enquiry form, so viewings arrive qualified.",
+      "Every enquiry opens WhatsApp with the place, party and numbers already written, so viewings arrive qualified.",
       "Pages built to load on one bar of signal up in the hills.",
     ],
-    stack: ["React", "Tailwind CSS", "Vercel Edge", "SEO"],
+    stack: ["HTML", "CSS", "Vanilla JS", "WhatsApp handoff"],
     images: [
       { src: "/work/earth-family-farms/ridge-aerial.jpg", alt: "Forested ridge above the Ocho Rios coastline at golden hour", caption: "The ridge" },
       { src: "/work/earth-family-farms/project-masterplan.jpg", alt: "Aerial of the full development: spine road, terraced pads and retained canopy", caption: "Masterplan", wide: true },
@@ -26,7 +26,7 @@ export const PROJECTS = [
     ],
     results: [["100+", "Acres"], ["300+", "Fruit trees"], ["2", "Rivers"]],
     quote: ["The site does the walking for us. People arrive already serious.", "Michael Lee", "Owner"],
-    href: "https://earth-family-farms.vercel.app/",
+    href: "/demo/estate/",
   },
   {
     slug: "trini-yaad",
