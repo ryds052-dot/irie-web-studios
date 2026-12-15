@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { NAV } from "../data/firm";
-import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, INSTAGRAM_URL, GITHUB_URL } from "../lib/site";
+import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, INSTAGRAM_URL } from "../lib/site";
 
 const MAIL = `mailto:${EMAIL}?subject=${encodeURIComponent("Project inquiry")}`;
 
@@ -119,7 +119,6 @@ export default function Layout({ children }) {
             <div className="mnav-social">
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
           </div>
         </div>
@@ -154,7 +153,6 @@ export default function Layout({ children }) {
               <p className="foot-h">Elsewhere</p>
               <ul className="foot-list">
                 <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></li>
-                <li><a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a></li>
               </ul>
             </div>
           </div>
