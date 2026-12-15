@@ -1,10 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import { PROJECTS, getProject } from "../data/projects";
-import { SLOTS_LABEL } from "../lib/slots";
+import { Closer } from "../components/Page";
 import NotFound from "./NotFound";
-
-const BOOK = "https://wa.me/18764354047?text=Hi%20Irie%20Web%20Studios%20-%20I%27d%20like%20to%20book%20a%2015%20min%20call.";
 
 export default function CaseStudy() {
   const { slug } = useParams();
@@ -16,11 +14,11 @@ export default function CaseStudy() {
 
   return (
     <>
-      <Seo title={`${p.title} - Irie Web Studios`} description={p.brief} path={`/work/${slug}`} />
+      <Seo title={`${p.title} — IRIE. Systems`} description={p.brief} path={`/work/${slug}`} />
 
-      <article className="pad pt-24 md:pt-32">
+      <article className="band surface border-b-0 pb-0 md:pb-0">
         <div className="wrap">
-          <Link to="/work" className="back-link">&larr; All work</Link>
+          <Link to="/work" className="back-link">&larr; All systems</Link>
 
           <div className="case-meta mt-7">
             <span className="case-status">{p.status}</span>
@@ -29,12 +27,12 @@ export default function CaseStudy() {
             <span className="label case-year">{p.year}</span>
           </div>
 
-          <h1 className="display mt-5">{p.title}</h1>
+          <h1 className="display">{p.title}</h1>
           <p className="case-outcome mt-5">{p.outcome}</p>
 
           <div className="mt-7">
             <a href={p.href} target="_blank" rel="noreferrer" className="btn btn-primary">
-              View preview &rarr;
+              Open the preview <span aria-hidden="true">→</span>
             </a>
           </div>
 
@@ -49,9 +47,9 @@ export default function CaseStudy() {
 
 
 
-          <div className="rule mt-12 grid gap-12 pt-10 md:grid-cols-[1fr_1.5fr]">
+          <div className="mt-12 grid gap-12 md:grid-cols-[1fr_2fr] md:mt-16">
             <div>
-              <p className="label">Stack</p>
+              <p className="mono">Stack</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
                   <span key={s} className="case-tag">{s}</span>
@@ -61,10 +59,10 @@ export default function CaseStudy() {
             </div>
 
             <div>
-              <h2 className="label">The brief</h2>
+              <h2 className="mono">The brief</h2>
               <p className="case-body mt-3">{p.brief}</p>
 
-              <h2 className="label mt-10">Approach</h2>
+              <h2 className="mono mt-10">Approach</h2>
               <ol className="case-steps mt-3">
                 {p.approach.map((a, idx) => (
                   <li key={a}>
@@ -83,21 +81,14 @@ export default function CaseStudy() {
             </div>
           </div>
 
-          <div className="case-closer">
-            <p className="label">{SLOTS_LABEL}</p>
-            <h2 className="display h2 mt-3">Want one of these?</h2>
-            <p className="lede mt-3">Send the shape of the job. You get a fixed price in writing, same day.</p>
-            <a href={BOOK} target="_blank" rel="noreferrer" className="btn btn-primary mt-6">
-              Book a free 15 min call
-            </a>
-          </div>
-
-          <Link to={`/work/${next.slug}`} className="case-next">
-            <p className="label">Next project</p>
+          <Link to={`/work/${next.slug}`} className="case-next mt-16">
+            <p className="mono">Next system</p>
             <p className="case-next-t">{next.title} <span aria-hidden="true">&rarr;</span></p>
           </Link>
         </div>
       </article>
+
+      <Closer title="Planning something similar?" secondary={["All systems", "/work"]} />
     </>
   );
 }

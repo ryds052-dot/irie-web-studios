@@ -1,48 +1,39 @@
 import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
+import { PageBand, SectionHead, Closer } from "../components/Page";
 import { PROJECTS } from "../data/projects";
+import { META } from "../data/firm";
+
+const meta = META["/work"];
 
 export default function WorkIndex() {
   return (
     <>
-      <Seo
-        title="Web Design Portfolio Jamaica - Selected Work | Irie Web Studios"
-        description="Preview builds with the brief, the approach and the result. Private land viewings, WhatsApp ordering and a boutique hotel, built in Kingston, Jamaica."
-        path="/work"
-      />
+      <Seo title={meta.t} description={meta.d} path="/work" />
 
-      <div className="pad pt-28 md:pt-36">
-        <div className="wrap">
-          <p className="label">Selected work</p>
-          <h1 className="display mt-4">
-            Built in Kingston, <span className="gold">click through them.</span>
-          </h1>
-          <p className="lede mt-6">
-            Three concept builds, all clickable. Open one and use it like a customer would. Each has the brief, the approach and what changed.
-          </p>
+      <PageBand eyebrow="Systems" title="Selected systems.">
+        Working preview builds across private real estate, food ordering and hospitality. Each one documents the
+        brief, the architecture and the result. Open it and use it the way a customer would.
+      </PageBand>
 
-          <div className="mt-14">
-            <div className="sec"><h2 className="display h2">Previews</h2><span className="sec-n">01</span></div>
-            <ul className="index">
-              {PROJECTS.map((p, i) => (
-                <li key={p.slug}>
-                  <Link to={`/work/${p.slug}`} className="index-row">
-                    <span className="index-n">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="index-name">{p.title}</span>
-                    <span className="index-meta">{p.outcome}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-20">
-            <p className="lede mt-4">Send a message. You get the price in writing the same day.</p>
-            <Link to="/contact" className="btn btn-primary btn-block mt-6">Send the brief</Link>
-            <Link to="/services" className="link mt-4">See every price →</Link>
-          </div>
+      <section className="block">
+        <div className="wrap rise">
+          <SectionHead eyebrow="Previews" n="02" title="Open, clickable, documented." />
+          <ul className="index">
+            {PROJECTS.map((p, i) => (
+              <li key={p.slug}>
+                <Link to={`/work/${p.slug}`} className="index-row">
+                  <span className="index-n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="index-name">{p.title}</span>
+                  <span className="index-meta">{p.outcome}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </section>
+
+      <Closer secondary={["View capabilities", "/services"]} />
     </>
   );
 }

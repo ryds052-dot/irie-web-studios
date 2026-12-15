@@ -224,9 +224,7 @@ export function CommandPalette() {
 export default function FxLayer() {
   return (
     <>
-      {null}
       <Grain />
-      <Cursor />
 
     </>
   );
