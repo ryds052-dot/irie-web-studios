@@ -1,173 +1,283 @@
-import { useState } from "react";
-import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP, WHATSAPP_DISPLAY, LOCATION, AVAILABILITY, RESPONSE_TIME } from "../lib/site";
+import { useEffect, useRef, useState } from "react";
+import { track } from "@vercel/analytics";
+import { PageBand } from "../components/Page";
+import { PROJECT_TYPES } from "../data/firm";
+import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, LOCATION } from "../lib/site";
 
 const ENDPOINT = "https://formspree.io/f/mljbrlzr";
-const LIVE = !ENDPOINT.includes("PASTE_ID_HERE");
-
-const BUDGETS = ["Not sure", "Under US$500", "US$500 - 1,500", "US$1,500 - 3,000", "US$3,000+", "Monthly"];
-
-const WA = "https://wa.me/18764354047?text=Hi%20Irie%20Web%20Studios%20-%20here%20is%20the%20scope%3A%20";
+const DRAFT_KEY = "irie:inquiry-draft";
+const MIN_FILL_MS = 2500; // faster than a person can write a brief: treated as a bot
+const TIMEOUT_MS = 15000;
 
 const NEXT = [
-  ["01", "You send the brief", "Two minutes. Scope, budget, deadline. Enough to judge fit."],
-  ["02", "We reply same day", "A real answer with a figure attached, not a discovery-call funnel."],
-  ["03", "Scope gets written", "Fixed fee, dated milestones, signed before any money moves."],
+  ["01", "Principal review", "A principal reads your brief and replies within one business day."],
+  ["02", "Technical discovery", "A focused call to map the system, constraints and success criteria."],
+  ["03", "Written scope", "Architecture, milestones and a fixed fee, agreed before any work begins."],
 ];
 
+const EMPTY = { name: "", email: "", company: "", project_type: PROJECT_TYPES[0], message: "" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function validate(v) {
+  const e = {};
+  if (v.name.trim().length < 2) e.name = "Enter your name.";
+  if (!EMAIL_RE.test(v.email.trim())) e.email = "Enter a valid email address.";
+  if (!PROJECT_TYPES.includes(v.project_type)) e.project_type = "Choose a project type.";
+  if (v.message.trim().length < 20) e.message = "Add a little more detail, at least 20 characters.";
+  if (v.message.length > 5000) e.message = "Keep the brief under 5,000 characters.";
+  return e;
+}
+
+function readDraft() {
+  try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "{}") }; } catch { return EMPTY; }
+}
+
+function readAttribution() {
+  try { return JSON.parse(sessionStorage.getItem("irie:attr") || "{}"); } catch { return {}; }
+}
+
+// POST to Formspree with a timeout and one retry on network or 5xx failure.
+async function post(body, attempt = 0) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    if (res.ok) return { ok: true };
+    const data = await res.json().catch(() => ({}));
+    if (res.status < 500) return { ok: false, message: data?.errors?.[0]?.message };
+    throw new Error(`HTTP ${res.status}`);
+  } catch (err) {
+    if (attempt < 1) {
+      await new Promise((r) => setTimeout(r, 1200));
+      return post(body, attempt + 1);
+    }
+    return { ok: false, message: err?.name === "AbortError" ? "the request timed out" : undefined };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// Backup copy to our own endpoint (Postgres + Slack). Never throws.
+async function backup(body) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch("/api/inquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      keepalive: true,
+      signal: ctrl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: Boolean(res.ok && data.ok) };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function Field({ id, label, required, error, children }) {
+  return (
+    <div className="fld" data-invalid={error ? "" : undefined}>
+      <label htmlFor={id} className="fld-l">
+        {label}{required && <span className="req" aria-hidden="true">*</span>}
+      </label>
+      {children}
+      {error && <p id={`${id}-err`} className="fld-err">{error}</p>}
+    </div>
+  );
+}
+
 export default function Contact() {
-  const [status, setStatus] = useState("idle");
-  const [error, setError] = useState("");
-  const [budget, setBudget] = useState("");
+  const [values, setValues] = useState(readDraft);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [failMsg, setFailMsg] = useState("");
+  const [sent, setSent] = useState(null);
+  const startedAt = useRef(0);
+  const doneRef = useRef(null);
+
+  useEffect(() => { startedAt.current = Date.now(); }, []);
+
+  // keep a draft for the session, so a failed send or a back-tap loses nothing
+  useEffect(() => {
+    if (status === "success") return;
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values)); } catch { /* optional */ }
+  }, [values, status]);
+
+  useEffect(() => { if (status === "success") doneRef.current?.focus(); }, [status]);
+
+  const set = (k) => (e) => {
+    const next = { ...values, [k]: e.target.value };
+    setValues(next);
+    if (touched[k]) setErrors(validate(next));
+  };
+  const blur = (k) => () => { setTouched((t) => ({ ...t, [k]: true })); setErrors(validate(values)); };
+  const err = (k) => (touched[k] ? errors[k] : undefined);
+  const aria = (k) => ({ "aria-invalid": err(k) ? true : undefined, "aria-describedby": err(k) ? `${k}-err` : undefined });
 
   async function submit(e) {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = new FormData(form);
-    if (String(data.get("_gotcha") || "").trim() !== "") return;
-    setStatus("sending");
-    setError("");
-
-    if (!LIVE) {
-      const body = encodeURIComponent(
-        [...data.entries()].filter(([k]) => !k.startsWith("_")).map(([k, v]) => k + ": " + v).join("\n")
-      );
-      window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("New project enquiry") + "&body=" + body;
-      setStatus("success");
+    const v = validate(values);
+    setErrors(v);
+    setTouched({ name: true, email: true, project_type: true, message: true });
+    if (Object.keys(v).length) {
+      form.querySelector(`[name="${Object.keys(v)[0]}"]`)?.focus();
       return;
     }
-    try {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: data });
-      if (!res.ok) throw new Error("failed");
+
+    // spam traps: the hidden field is filled, or the form was completed inhumanly fast
+    const bot =
+      String(new FormData(form).get("_gotcha") || "").trim() !== "" ||
+      Date.now() - startedAt.current < MIN_FILL_MS;
+
+    setStatus("sending");
+    setFailMsg("");
+    const clean = Object.fromEntries(Object.entries(values).map(([k, x]) => [k, x.trim()]));
+    const attr = readAttribution();
+    const payload = {
+      ...clean,
+      page: window.location.href,
+      ...Object.fromEntries(Object.entries(attr).map(([k, x]) => [`attr_${k}`, x])),
+    };
+    // email (Formspree) is primary; the backup saves to the database and Slack in parallel.
+    // The lead counts as received if either path lands.
+    let result = { ok: true };
+    if (!bot) {
+      const [mail, copy] = await Promise.all([
+        post({ ...payload, _subject: `New inquiry — ${clean.project_type} — ${clean.name}`, _replyto: clean.email }),
+        backup(payload),
+      ]);
+      result = mail.ok || copy.ok ? { ok: true } : mail;
+    }
+
+    if (result.ok) {
+      if (!bot) track("inquiry_submitted", { type: clean.project_type });
+      setSent(clean);
       setStatus("success");
-      form.reset();
-      setBudget("");
-    } catch {
+      setValues(EMPTY);
+      setTouched({});
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* optional */ }
+    } else {
       setStatus("error");
-      setError(`Sending failed. WhatsApp us on +1 876 520 6119 and it will be picked up.`);
+      setFailMsg(result.message || "");
+      track("inquiry_failed");
     }
   }
 
+  const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(`Project inquiry — ${values.project_type}`)}&body=${encodeURIComponent(
+    `Name: ${values.name}\nCompany: ${values.company}\nProject type: ${values.project_type}\n\n${values.message}`
+  )}`;
+
   return (
-    <div className="pad pt-28 md:pt-36">
-      <div className="wrap">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-          <span className="label label-amber">{AVAILABILITY}</span>
-        </div>
+    <>
+      <PageBand n="05" eyebrow="Start a project" title="Define the scope.">
+        Share what you are building, fixing, or automating. You will hear back from a principal within one
+        business day with clear next steps.
+      </PageBand>
 
-        <h1 className="display h1 mt-4">
-          Send the <span className="amber">scope.</span>
-        </h1>
+      <section className="block border-t-0">
+        <div className="wrap grid gap-16 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            {status === "success" && sent ? (
+              <div ref={doneRef} tabIndex={-1} className="done" role="status">
+                <p className="cell-n">Inquiry received</p>
+                <h2 className="h2 mt-5">Thank you, {sent.name.split(" ")[0]}.</h2>
+                <p className="lede mt-4">
+                  A principal will reply to <span className="text-bone">{sent.email}</span> within one business day.
+                  If it is urgent, message us on WhatsApp and mention your project type.
+                </p>
+                <dl className="done-sum">
+                  <div><dt>Project type</dt><dd>{sent.project_type}</dd></div>
+                  {sent.company && <div><dt>Company</dt><dd>{sent.company}</dd></div>}
+                  <div><dt>Brief</dt><dd>{sent.message.length > 180 ? sent.message.slice(0, 180) + "…" : sent.message}</dd></div>
+                </dl>
+                <button
+                  type="button"
+                  className="btn btn-ghost mt-8"
+                  onClick={() => { setStatus("idle"); setSent(null); startedAt.current = Date.now(); }}
+                >
+                  Send another inquiry
+                </button>
+              </div>
+            ) : (
+              <form action={ENDPOINT} method="POST" onSubmit={submit} className="form" noValidate aria-busy={status === "sending"}>
+                <div className="form-row">
+                  <Field id="name" label="Name" required error={err("name")}>
+                    <input id="name" name="name" value={values.name} onChange={set("name")} onBlur={blur("name")}
+                      autoComplete="name" autoCapitalize="words" maxLength={120} required className="field" {...aria("name")} />
+                  </Field>
+                  <Field id="email" label="Work email" required error={err("email")}>
+                    <input id="email" name="email" type="email" value={values.email} onChange={set("email")} onBlur={blur("email")}
+                      autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck="false" maxLength={200} required className="field" {...aria("email")} />
+                  </Field>
+                </div>
 
-        <p className="lede mt-5">
-          WhatsApp gets the fastest answer. {RESPONSE_TIME}. The more you tell us, the sharper the
-          quote.
-        </p>
+                <Field id="company" label="Company / URL">
+                  <input id="company" name="company" value={values.company} onChange={set("company")}
+                    autoComplete="organization" maxLength={200} placeholder="Company name or https://" className="field" />
+                </Field>
 
-        <div className="mt-6 flex flex-col gap-2.5">
-          <a
-            href={WA}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-primary btn-block"
-          >
-            Message on WhatsApp
-          </a>
-          <a href={`https://wa.me/${WHATSAPP}?text=Hi%20Irie%20Web%20Studios%20-%20I%27d%20like%20to%20talk%20through%20a%20build.`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-block">
-            Call {PHONE_DISPLAY}
-          </a>
-        </div>
+                <fieldset className="choice">
+                  <legend className="fld-l">Project type<span className="req" aria-hidden="true">*</span></legend>
+                  {PROJECT_TYPES.map((t) => (
+                    <label key={t}>
+                      <input type="radio" name="project_type" value={t} checked={values.project_type === t} onChange={set("project_type")} required />
+                      <span>{t}</span>
+                    </label>
+                  ))}
+                </fieldset>
 
-        <div className="rule mt-10 grid gap-10 pt-9 lg:grid-cols-12">
-          <form action="https://formspree.io/f/mljbrlzr" method="POST" onSubmit={submit} className="flex flex-col gap-4 lg:order-2 lg:col-span-7">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-2">
-                <span className="label">Your name *</span>
-                <input name="name" autoComplete="name" autoCapitalize="words" required className="field" />
-              </label>
-              <label className="flex flex-col gap-2">
-                <span className="label">Email *</span>
-                <input name="email" autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck="false" type="email" required className="field" />
-              </label>
-            </div>
+                <Field id="message" label="Project brief" required error={err("message")}>
+                  <textarea id="message" name="message" rows={6} value={values.message} onChange={set("message")} onBlur={blur("message")}
+                    required minLength={20} maxLength={5000} className="field" {...aria("message")}
+                    placeholder="What the system needs to do, who uses it, what exists today, and any timeline or constraints." />
+                  <p className="fld-hint" aria-hidden="true">{values.message.length.toLocaleString()} / 5,000</p>
+                </Field>
 
-            <label className="flex flex-col gap-2">
-              <span className="label">What are you building? *</span>
-              <textarea
-                name="message"
-                rows={5}
-                required
-                minLength={10}
-                placeholder="What it is, who it is for, and what a win looks like."
-                className="field"
-              />
-            </label>
+                <div className="hp" aria-hidden="true">
+                  <label htmlFor="_gotcha">Leave this field empty</label>
+                  <input id="_gotcha" type="text" name="_gotcha" tabIndex={-1} autoComplete="off" />
+                </div>
 
-            <div>
-              <span className="label">Rough budget</span>
-              <input type="hidden" name="budget" value={budget} />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {BUDGETS.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    aria-pressed={b === budget}
-                    onClick={() => setBudget(b === budget ? "" : b)}
-                    className={
-                      "chip border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition " +
-                      (b === budget
-                        ? "border-amber bg-amber text-ink"
-                        : "border-line text-mute")
-                    }
-                  >
-                    {b}
+                <div className="grid gap-4">
+                  <button type="submit" disabled={status === "sending"} className="btn btn-primary btn-full sm:w-auto sm:justify-self-start">
+                    {status === "sending" ? <><span className="spin" aria-hidden="true" />Sending…</> : "Submit inquiry"}
                   </button>
-                ))}
-              </div>
-            </div>
+                  <p className="form-note">Read by a principal, not a funnel. Your details are used only to reply to you.</p>
+                  <div aria-live="assertive" className="form-status">
+                    {status === "error" && (
+                      <p className="form-err">
+                        That did not send{failMsg ? `: ${failMsg}` : ""}. Your brief is still here.{" "}
+                        <a className="underline" href={mailto}>Send it by email instead</a> or{" "}
+                        <a className="underline" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
 
-            <details className="border-t border-line pt-3">
-              <summary className="label py-1">Company, site, deadline</summary>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-2">
-                  <span className="label">Company</span>
-                  <input name="company" autoComplete="organization" className="field" />
-                </label>
-                <label className="flex flex-col gap-2">
-                  <span className="label">Current site</span>
-                  <input name="site" type="url" autoComplete="url" placeholder="https://" className="field" />
-                </label>
-                <label className="flex flex-col gap-2 sm:col-span-2">
-                  <span className="label">When do you need it launched?</span>
-                  <input name="deadline" placeholder="A date, or none yet" className="field" />
-                </label>
-              </div>
-            </details>
-
-            <input type="hidden" name="_subject" value="New project enquiry" /><input type="hidden" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-
-            <button type="submit" disabled={status === "sending"} className="btn btn-primary w-full disabled:opacity-60">
-              {status === "sending" ? "Sending..." : "Send the brief"}
-            </button>
-
-            <p className="label">A person reads this, not a funnel. Fixed fee back in writing, same day.</p>
-
-            <p aria-live="polite" className="min-h-5 font-mono text-xs">
-              {status === "success" && <span className="text-emerald-400">Received. We reply same day.</span>}
-              {status === "error" && <span className="amber">{error}</span>}
-            </p>
-          </form>
-
-          <div className="flex flex-col gap-8 lg:order-1 lg:col-span-5">
+          <aside className="grid content-start gap-12 lg:col-span-4 lg:col-start-9">
             <div>
-              <p className="label label-amber">What happens next</p>
-              <ol className="mt-4">
-                {NEXT.map(([n, h, b]) => (
-                  <li key={n} className="flex gap-4 border-b border-line py-4">
-                    <span className="font-mono text-[11px] amber">{n}</span>
+              <p className="mono">What happens next</p>
+              <ol className="steps mt-5">
+                {NEXT.map(([n, t, d]) => (
+                  <li key={n}>
+                    <span className="n">{n}</span>
                     <div>
-                      <p className="text-sm font-bold uppercase">{h}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-mute">{b}</p>
+                      <p className="t">{t}</p>
+                      <p className="d">{d}</p>
                     </div>
                   </li>
                 ))}
@@ -175,22 +285,25 @@ export default function Contact() {
             </div>
 
             <div>
-              <p className="label label-amber">Or go direct</p>
-              <p className="label mt-4">WhatsApp</p>
-              <a href={`https://wa.me/${WHATSAPP}?text=Hi%20Irie%20Web%20Studios%20-%20I%27d%20like%20to%20be%20considered%20for%20a%20build%20slot.`} target="_blank" rel="noreferrer" className="mt-1 block font-mono text-sm hover:text-amber">{WHATSAPP_DISPLAY}</a>
-              <p className="label mt-4">Call</p>
-              <a href={`https://wa.me/${WHATSAPP}?text=Hi%20Irie%20Web%20Studios%20-%20I%27d%20like%20to%20talk%20through%20a%20build.`} target="_blank" rel="noreferrer" className="mt-1 block font-mono text-sm hover:text-amber">{PHONE_DISPLAY}</a>
-              <p className="label mt-4">Email</p>
-              <a href={`mailto:${EMAIL}`} className="mt-1 block break-all text-sm hover:text-amber">{EMAIL}</a>
+              <p className="mono">Direct channels</p>
+              <div className="direct mt-5">
+                <a href={`mailto:${EMAIL}?subject=${encodeURIComponent("Project inquiry")}`}>
+                  <span className="k">Email</span><span className="v">{EMAIL}</span>
+                </a>
+                <a href={`tel:${PHONE}`}>
+                  <span className="k">Phone</span><span className="v">{PHONE_DISPLAY}</span>
+                </a>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                  <span className="k">WhatsApp</span><span className="v">{WHATSAPP_DISPLAY}</span>
+                </a>
+                <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.08] py-3.5">
+                  <span className="k">Studio</span><span className="v">{LOCATION} · UTC−5</span>
+                </div>
+              </div>
             </div>
-
-            <div>
-              <p className="label label-amber">Studio</p>
-              <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-bone/70">{LOCATION} / UTC-5</p>
-            </div>
-          </div>
+          </aside>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

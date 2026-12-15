@@ -1,15 +1,16 @@
 ﻿@import "tailwindcss";
 
 @theme {
-  --color-ink: #080807;
-  --color-ink-2: #0d0d0c;
-  --color-line: #232322;
+  --color-ink: #070708;
+  --color-ink-2: #0c0c0e;
+  --color-line: rgb(255 255 255 / 0.08);
   --color-bone: #f4f3ef;
-  --color-mute: #8e8c84;
-  --color-dim: #5c5a55;
-  --color-amber: #c8a96a;
+  --color-mute: #a1a1aa;
+  --color-dim: #63636b;
+  --color-gold: #d4b475;
+  --color-amber: #d4b475;
 
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }

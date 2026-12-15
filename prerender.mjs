@@ -2,45 +2,39 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SITE = "https://iriewebstudios.com";
-const base = fs.readFileSync("dist/index.html", "utf8");
+let base = fs.readFileSync("dist/index.html", "utf8");
+
+// Preload the two latin font files the first paint needs (hashed names from the build).
+const fonts = fs.readdirSync("dist/assets").filter((f) => /^geist(-mono)?-latin-wght-normal-.*\.woff2$/.test(f));
+base = base.replace(
+  "</title>",
+  "</title>" + fonts.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`).join("")
+);
 
 const { PROJECTS } = await import("./src/data/projects.js");
 
-const FAQ = [
-  ["How long is a build?", "A landing page is 7 days, fixed date in writing before you pay a dollar. Bigger builds get quoted to the day."],
-  ["Small budget?", "The US$285 landing page is the floor. Under that we will point you somewhere useful."],
-  ["Who does the work?", "Two people, both named, both on WhatsApp. One builds, one runs the brief."],
-  ["Do I own it?", "Completely. Code, domain, files and accounts are yours at launch."],
-  ["Changes later?", "Three rounds included. After that US$45 a round, or a care plan."],
-];
+const { META, FAQS, NAV: SITE_NAV, PILLARS } = await import("./src/data/firm.js");
 
-const offers = [
-  ["Launch", "285", "One offer, one page, launched this month."],
-  ["Signature", "985", "So you look like the biggest name in the room."],
-  ["Commerce", "2165", "Sell direct and keep the cut marketplaces take."],
-];
-
-// Titles and descriptions match what each page's <Seo> sets after it loads,
-// so Google sees one consistent title per URL before and after rendering.
+// Titles and descriptions come from src/data/firm.js, the same source each
+// page's <Seo> reads, so Google sees one consistent title per URL before and
+// after rendering.
 const pages = [
-  { p: "/", t: "Hand-Coded Websites, Launched in 7 Days | Irie Web Studios", d: "Websites that look expensive, launched in 7 days from US$285. Written scope, full ownership. For the US, UK, Canada and Jamaica. Book a free 15 min call." },
-  { p: "/work", t: "Web Design Portfolio Jamaica - Selected Work | Irie Web Studios", d: "Preview builds with the brief, the approach and the result. Private land viewings, WhatsApp ordering and a boutique hotel, built in Kingston, Jamaica." },
-  { p: "/services", t: "Web Design Kingston Jamaica - Services and Rates | Irie Web Studios", d: "Websites US$285, launched in 7 days. Every rate is printed on this page in US$: web, brand, SEO, security and more. Quoted in writing before you pay." },
-  { p: "/studio", t: "The Studio - Irie Web Studios", d: "Ryder Lee engineers every build, Nelson Denny runs the front of house. Two people in Kingston, Jamaica. No account managers, no juniors." },
-  { p: "/contact", t: "Contact - Irie Web Studios", d: "Tell us what you are building. Kingston, Jamaica. Replies within one business day." },
+  ...["/", "/work", "/services", "/studio", "/contact"].map((p) => ({ p, ...META[p] })),
   ...PROJECTS.map((pr) => ({
     p: `/work/${pr.slug}`,
-    t: `${pr.title} - Irie Web Studios`,
+    t: `${pr.title} — IRIE. Systems`,
     d: pr.brief,
     h1: pr.title,
   })),
-  // concept builds: own look, no Irie boot screen, kept out of search
-  { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | Irie Web Studios", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by Irie Web Studios.", demo: true },
+  // served by Vercel for any unknown URL; the app renders its own not-found view
+  { p: "/404", t: "Not found — IRIE.", d: "That page does not exist.", h1: "No route at this address.", noindex: true },
+  // concept builds: own look, no boot screen, kept out of search
+  { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | IRIE.", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by IRIE.", demo: true },
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const NAV = [["/", "Home"], ["/work", "Work"], ["/services", "Services"], ["/studio", "Studio"], ["/contact", "Contact"]];
+const NAV = SITE_NAV.map((n) => [n.to, n.label]);
 
 // Static content inside #root so crawlers get a real heading, text and links
 // in the first HTML response. React's createRoot replaces it on load, and the
@@ -48,21 +42,21 @@ const NAV = [["/", "Home"], ["/work", "Work"], ["/services", "Services"], ["/stu
 const body = (o) => {
   const links = [...NAV, ...PROJECTS.map((pr) => [`/work/${pr.slug}`, pr.title])]
     .map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("");
-  return `<main><h1>${esc(o.h1 || o.t.split(" | ")[0].split(" - ")[0])}</h1><p>${esc(o.d)}</p><nav aria-label="Site"><ul>${links}</ul></nav></main>`;
+  return `<main><h1>${esc(o.h1 || o.t.split(" — ")[0])}</h1><p>${esc(o.d)}</p><nav aria-label="Site"><ul>${links}</ul></nav></main>`;
 };
 
 const head = (o) => {
   const ld = [];
   if (o.p === "/") {
-    ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+    ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   }
   if (o.p === "/services") {
-    ld.push({ "@context": "https://schema.org", "@type": "OfferCatalog", name: "Web design packages", itemListElement: offers.map(([n, price, desc]) => ({ "@type": "Offer", name: n, description: desc, price, priceCurrency: "USD", url: SITE + "/contact" })) });
+    ld.push({ "@context": "https://schema.org", "@type": "OfferCatalog", name: "Engineering capabilities", itemListElement: PILLARS.map((pl) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: pl.title, description: pl.body, provider: { "@id": SITE + "/#studio" } }, url: SITE + "/contact" })) });
   }
   if (o.p.startsWith("/work/")) {
     ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Work", item: SITE + "/work" },
-      { "@type": "ListItem", position: 2, name: o.t.split(" - ")[0], item: SITE + o.p },
+      { "@type": "ListItem", position: 1, name: "Systems", item: SITE + "/work" },
+      { "@type": "ListItem", position: 2, name: o.h1, item: SITE + o.p },
     ]});
   }
   return ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join("");
@@ -82,12 +76,13 @@ for (const o of pages) {
     .replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + url + b)
     .replace("</head>", `${head(o)}</head>`);
   if (!o.demo) html = html.replace('<div id="root"></div>', `<div id="root">${body(o)}</div>`);
+  if (o.noindex) html = html.replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
   if (o.demo) {
     html = html
       .replace(/<div id="boot"[^>]*>[\s\S]*?<\/div>/, "")
       .replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
   }
-  const out = o.p === "/" ? "dist/index.html" : path.join("dist", o.p, "index.html");
+  const out = o.p === "/" ? "dist/index.html" : o.p === "/404" ? "dist/404.html" : path.join("dist", o.p, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   count++;
@@ -98,8 +93,8 @@ console.log("prerendered", count, "routes");
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.filter((o) => !o.demo).map((o) => `  <url><loc>${SITE}${o.p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+${pages.filter((o) => !o.demo && !o.noindex).map((o) => `  <url><loc>${SITE}${o.p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
 `;
 fs.writeFileSync("dist/sitemap.xml", sitemap);
-console.log("sitemap", pages.filter((o) => !o.demo).length, "urls");
+console.log("sitemap", pages.filter((o) => !o.demo && !o.noindex).length, "urls");
