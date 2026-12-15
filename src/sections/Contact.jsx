@@ -153,7 +153,7 @@ export default function Contact() {
 
   return (
     <>
-      <PageBand eyebrow="Start a project" title="Define the scope.">
+      <PageBand n="05" eyebrow="Start a project" title="Define the scope.">
         Share what you are building, fixing, or automating. You will hear back from a principal within one
         business day with clear next steps.
       </PageBand>

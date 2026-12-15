@@ -14,7 +14,7 @@ export default function WorkIndex() {
     <>
       <Seo title={meta.t} description={meta.d} path="/work" />
 
-      <PageBand eyebrow="Systems" title="Selected systems.">
+      <PageBand n="02" eyebrow="Systems" title="Selected systems.">
         Working preview builds across private real estate, food ordering and hospitality, and the full directory
         of systems and services we deliver.
       </PageBand>
@@ -30,7 +30,7 @@ export default function WorkIndex() {
 
       <section className="block border-t-0">
         <div className="wrap rise">
-          <SectionHead eyebrow="Previews" n="02" title="Open, clickable, documented.">
+          <SectionHead eyebrow="Previews" n="02.1" title="Open, clickable, documented.">
             Each one documents the brief, the architecture and the result. Open it and use it the way a customer would.
           </SectionHead>
           <ul className="index">
@@ -49,7 +49,7 @@ export default function WorkIndex() {
 
       <section className="block" id="directory">
         <div className="wrap">
-          <SectionHead eyebrow="Service directory" n="03" title={`${SERVICE_COUNT} systems and services.`}>
+          <SectionHead eyebrow="Service directory" n="02.2" title={`${SERVICE_COUNT} systems and services.`}>
             Everything we build, secure and run, grouped by discipline. Any line can stand alone or sit inside a larger engagement.
           </SectionHead>
           <ServiceDirectory />
@@ -58,7 +58,7 @@ export default function WorkIndex() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Ongoing care" n="04" title="Plans for after launch.">
+          <SectionHead eyebrow="Ongoing care" n="02.3" title="Plans for after launch.">
             Month to month, cancel with 30 days' notice. No forced retainer.
           </SectionHead>
           <div className="hgrid hgrid-4 hgrid-stack">
@@ -76,7 +76,7 @@ export default function WorkIndex() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Terms" n="05" title="How engagements run." />
+          <SectionHead eyebrow="Terms" n="02.4" title="How engagements run." />
           <ul className="index">
             {TERMS.map((t, i) => (
               <li key={t}>

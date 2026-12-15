@@ -16,7 +16,7 @@ export function Eyebrow({ children, n, className = "" }) {
 }
 
 // Structured header band at the top of every inner page.
-export function PageBand({ eyebrow, n = "01", title, children }) {
+export function PageBand({ eyebrow, n, title, children }) {
   return (
     <header className="band surface">
       <div className="wrap">

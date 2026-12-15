@@ -48,7 +48,7 @@ export default function Studio() {
     <>
       <Seo title={meta.t} description={meta.d} path="/studio" />
 
-      <PageBand
+      <PageBand n="04"
         eyebrow="The firm"
         title={<>Principal-led engineering.<br /><span className="soft">Zero layers.</span></>}
       >
@@ -71,7 +71,7 @@ export default function Studio() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Leadership" n="02" title="The principals." />
+          <SectionHead eyebrow="Leadership" n="04.1" title="The principals." />
           <div className="hgrid hgrid-2">
             {LEADERS.map((l) => (
               <article key={l.name} className="cell cell-lg leader">
@@ -90,7 +90,7 @@ export default function Studio() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Operating principles" n="03" title="How the firm runs." />
+          <SectionHead eyebrow="Operating principles" n="04.2" title="How the firm runs." />
           <ul className="index">
             {PRINCIPLES.map(([k, v], i) => (
               <li key={k}>
@@ -107,7 +107,7 @@ export default function Studio() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Disciplines" n="04" title="Depth across the stack.">
+          <SectionHead eyebrow="Disciplines" n="04.3" title="Depth across the stack.">
             The technical ground the principals cover directly, from interface to infrastructure.
           </SectionHead>
           <ul className="tags mt-0">

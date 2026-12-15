@@ -16,14 +16,14 @@ export default function Services() {
     <>
       <Seo title={meta.t} description={meta.d} path="/services" />
 
-      <PageBand eyebrow="Capabilities" title="Systems built for leverage.">
+      <PageBand n="03" eyebrow="Capabilities" title="Systems built for leverage.">
         From full-stack software products to revenue automation and security hardening, every engagement is
         architected from scratch and scoped in writing.
       </PageBand>
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Engineering pillars" n="02" title="What we architect and ship." />
+          <SectionHead eyebrow="Engineering pillars" n="03.1" title="What we architect and ship." />
           <div className="hgrid hgrid-2">
             {PILLARS.map((p) => (
               <article key={p.n} className="cell cell-lg">
@@ -41,7 +41,7 @@ export default function Services() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Engagement models" n="03" title="Three ways to engage.">
+          <SectionHead eyebrow="Engagement models" n="03.2" title="Three ways to engage.">
             Every engagement starts with technical discovery and a written scope. The fee is fixed for that scope and quoted before work begins.
           </SectionHead>
           <div className="hgrid hgrid-3">
@@ -60,7 +60,7 @@ export default function Services() {
 
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Standards" n="04" title="Included in every engagement." />
+          <SectionHead eyebrow="Standards" n="03.3" title="Included in every engagement." />
           <ul className="index">
             {STANDARDS.map(([k, v], i) => (
               <li key={k}>

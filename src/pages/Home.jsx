@@ -56,7 +56,7 @@ export default function Home() {
       {/* capabilities */}
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Capabilities" n="01" title="Four disciplines. One accountable team.">
+          <SectionHead eyebrow="Capabilities" n="01.1" title="Four disciplines. One accountable team.">
             Every engagement is architected from scratch around the system you need, not a template you have to fit.
           </SectionHead>
           <div className="hgrid hgrid-2">
@@ -77,7 +77,7 @@ export default function Home() {
       {/* systems */}
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Systems" n="02" title="Selected systems.">
+          <SectionHead eyebrow="Systems" n="01.2" title="Selected systems.">
             Working preview builds across private real estate, food ordering and hospitality. Open one and use it the way a customer would.
           </SectionHead>
           <ul className="index">
@@ -97,7 +97,7 @@ export default function Home() {
       {/* process */}
       <section className="block">
         <div className="wrap rise">
-          <SectionHead eyebrow="Process" n="03" title="Scoped before a line is written.">
+          <SectionHead eyebrow="Process" n="01.3" title="Scoped before a line is written.">
             A fixed sequence from first call to production, with the scope and fee agreed in writing up front.
           </SectionHead>
           <ol className="hgrid hgrid-4 hgrid-stack">
@@ -116,7 +116,7 @@ export default function Home() {
       <section className="block">
         <div className="wrap rise">
           <div className="sec-head mb-0">
-            <Eyebrow n="04">Questions</Eyebrow>
+            <Eyebrow n="01.4">Questions</Eyebrow>
             <div className="faq">
               {FAQS.map(([q, a], i) => (
                 <div key={q} className="faq-item">
