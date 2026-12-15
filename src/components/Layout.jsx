@@ -76,7 +76,7 @@ export default function Layout({ children }) {
               to="/contact"
               className="relative inline-flex h-8 items-center rounded-md border border-gold/40 px-3 text-[12px] font-medium text-gold transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] hover:border-gold md:hidden"
             >
-              Start
+              Start<span className="sr-only"> a project</span>
             </Link>
             <button
               ref={btnRef}
