@@ -62,6 +62,27 @@ async function post(body, attempt = 0) {
   }
 }
 
+// Backup copy to our own endpoint (Postgres + Slack). Never throws.
+async function backup(body) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch("/api/inquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      keepalive: true,
+      signal: ctrl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: Boolean(res.ok && data.ok) };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 function Field({ id, label, required, error, children }) {
   return (
     <div className="fld" data-invalid={error ? "" : undefined}>
@@ -123,15 +144,21 @@ export default function Contact() {
     setFailMsg("");
     const clean = Object.fromEntries(Object.entries(values).map(([k, x]) => [k, x.trim()]));
     const attr = readAttribution();
-    const result = bot
-      ? { ok: true }
-      : await post({
-          ...clean,
-          _subject: `New inquiry — ${clean.project_type} — ${clean.name}`,
-          _replyto: clean.email,
-          page: window.location.href,
-          ...Object.fromEntries(Object.entries(attr).map(([k, x]) => [`attr_${k}`, x])),
-        });
+    const payload = {
+      ...clean,
+      page: window.location.href,
+      ...Object.fromEntries(Object.entries(attr).map(([k, x]) => [`attr_${k}`, x])),
+    };
+    // email (Formspree) is primary; the backup saves to the database and Slack in parallel.
+    // The lead counts as received if either path lands.
+    let result = { ok: true };
+    if (!bot) {
+      const [mail, copy] = await Promise.all([
+        post({ ...payload, _subject: `New inquiry — ${clean.project_type} — ${clean.name}`, _replyto: clean.email }),
+        backup(payload),
+      ]);
+      result = mail.ok || copy.ok ? { ok: true } : mail;
+    }
 
     if (result.ok) {
       if (!bot) track("inquiry_submitted", { type: clean.project_type });

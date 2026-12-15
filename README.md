@@ -9,6 +9,13 @@ Marketing site for IRIE., a principal-led software engineering firm in Kingston.
 - Vercel hosting with security headers and a strict CSP (`vercel.json`), Vercel Web Analytics
 - Inquiries: Formspree (`src/sections/Contact.jsx`) with client validation, honeypot + time trap, timeout and retry, session draft and UTM/referrer attribution captured by `public/boot.js`
 
+## Inquiry backup (`api/inquiry.js`)
+Every inquiry goes to Formspree (email) and, in parallel, to a Vercel function that saves it to
+Postgres and posts it to Slack. Either path landing counts as received.
+- Env: `DATABASE_URL` (Neon via Vercel Marketplace), `SLACK_WEBHOOK_URL` (Slack incoming webhook), optional `IP_SALT`
+- Table `inquiries` is created on first write. Max 5 inquiries per IP per hour. Honeypot and origin checks.
+- `GET /api/inquiry` shows which sinks are configured, e.g. `{"database":true,"slack":true}`
+
 ## Commands
 ```bash
 npm install
