@@ -4,8 +4,9 @@ Vite + React SPA, prerendered per route (`prerender.mjs`). Deploys to Vercel.
 
 ## Positioning
 Principal-led custom software engineering firm, Kingston, global delivery.
-No public price list, no scarcity counters, no "launched in 7 days" promises.
-Every engagement is scoped after technical discovery and quoted in writing.
+No scarcity counters, no "launched in 7 days" promises. Engagements are scoped after technical
+discovery and quoted in writing. The service directory on /work shows the published US$ rates
+(`SHOW_RATES` in `src/data/directory.js`).
 
 ## Never
 - Report before `npm run build` exits clean.
@@ -23,6 +24,11 @@ Every engagement is scoped after technical discovery and quoted in writing.
 - Page anatomy: `PageBand` (eyebrow / headline / two-line summary / bottom hairline),
   then `.block` sections with `SectionHead`, then `Closer`. Components in `src/components/Page.jsx`.
 - Nav labels: Systems (/work), Capabilities (/services), Firm (/studio), Contact (/contact).
+
+## Infrastructure
+- No inline scripts: the CSP in `vercel.json` forbids them. Early-run code goes in `public/boot.js`.
+- A new third-party origin (script, font, API) must be added to the CSP or it will be blocked in production.
+- Fonts are self-hosted; do not add Google Fonts links to the main site.
 
 ## Pending
 PASTE_GOOGLE / PASTE_BING in index.html.

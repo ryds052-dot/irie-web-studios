@@ -2,7 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SITE = "https://iriewebstudios.com";
-const base = fs.readFileSync("dist/index.html", "utf8");
+let base = fs.readFileSync("dist/index.html", "utf8");
+
+// Preload the two latin font files the first paint needs (hashed names from the build).
+const fonts = fs.readdirSync("dist/assets").filter((f) => /^geist(-mono)?-latin-wght-normal-.*\.woff2$/.test(f));
+base = base.replace(
+  "</title>",
+  "</title>" + fonts.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`).join("")
+);
 
 const { PROJECTS } = await import("./src/data/projects.js");
 
@@ -19,6 +26,8 @@ const pages = [
     d: pr.brief,
     h1: pr.title,
   })),
+  // served by Vercel for any unknown URL; the app renders its own not-found view
+  { p: "/404", t: "Not found — IRIE.", d: "That page does not exist.", h1: "No route at this address.", noindex: true },
   // concept builds: own look, no boot screen, kept out of search
   { p: "/demo/saltgrass", t: "Saltgrass House, Ocho Rios - Concept Hotel Site | IRIE.", d: "A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by IRIE.", demo: true },
 ];
@@ -67,12 +76,13 @@ for (const o of pages) {
     .replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + url + b)
     .replace("</head>", `${head(o)}</head>`);
   if (!o.demo) html = html.replace('<div id="root"></div>', `<div id="root">${body(o)}</div>`);
+  if (o.noindex) html = html.replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
   if (o.demo) {
     html = html
       .replace(/<div id="boot"[^>]*>[\s\S]*?<\/div>/, "")
       .replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
   }
-  const out = o.p === "/" ? "dist/index.html" : path.join("dist", o.p, "index.html");
+  const out = o.p === "/" ? "dist/index.html" : o.p === "/404" ? "dist/404.html" : path.join("dist", o.p, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   count++;
@@ -83,8 +93,8 @@ console.log("prerendered", count, "routes");
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.filter((o) => !o.demo).map((o) => `  <url><loc>${SITE}${o.p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+${pages.filter((o) => !o.demo && !o.noindex).map((o) => `  <url><loc>${SITE}${o.p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
 `;
 fs.writeFileSync("dist/sitemap.xml", sitemap);
-console.log("sitemap", pages.filter((o) => !o.demo).length, "urls");
+console.log("sitemap", pages.filter((o) => !o.demo && !o.noindex).length, "urls");

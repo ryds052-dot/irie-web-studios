@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { NAV } from "../data/firm";
 import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, INSTAGRAM_URL, GITHUB_URL } from "../lib/site";
@@ -16,9 +16,19 @@ function Wordmark() {
 export default function Layout({ children }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+  const wasOpen = useRef(false);
+
+  // focus moves into the menu on open and back to the trigger on close
+  useEffect(() => {
+    if (open) menuRef.current?.querySelector("a")?.focus();
+    else if (wasOpen.current) btnRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   // close the menu and return to the top on route change
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { wasOpen.current = false; setOpen(false); window.scrollTo(0, 0); }, [pathname]);
 
   // lock page scroll while the menu is open
   useEffect(() => {
@@ -69,6 +79,7 @@ export default function Layout({ children }) {
               Start
             </Link>
             <button
+              ref={btnRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -83,7 +94,7 @@ export default function Layout({ children }) {
       </header>
 
       {open && (
-        <div id="site-menu" className="mnav" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div id="site-menu" ref={menuRef} className="mnav" role="dialog" aria-modal="true" aria-label="Site menu">
           <ul className="mnav-list">
             {NAV.map((n, i) => (
               <li key={n.to}>
@@ -114,9 +125,9 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      <main id="main">{children}</main>
+      <main id="main" inert={open}>{children}</main>
 
-      <footer className="foot">
+      <footer className="foot" inert={open}>
         <div className="wrap">
           <div className="foot-grid">
             <div>

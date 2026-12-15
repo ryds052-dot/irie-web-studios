@@ -65,7 +65,7 @@ function Site() {
               <Route path="/work/:slug" element={<CaseStudy />} />
               <Route path="/services" element={<Services />} />
               <Route path="/studio" element={<Studio />} />
-              <Route path="/pricing" element={<Navigate to="/services" replace />} />
+              <Route path="/pricing" element={<Navigate to="/work#directory" replace />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

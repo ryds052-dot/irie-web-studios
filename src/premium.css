@@ -24,8 +24,8 @@
   --hair-2: rgba(255, 255, 255, 0.12);
   --hair-gold: rgba(212, 180, 117, 0.28);
 
-  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --ease: cubic-bezier(.16, 1, .3, 1);
   --header-h: 64px;
@@ -607,6 +607,27 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
 .closer .btn-text:hover { color: #6b5424; }
 .closer ::selection { background: var(--cl-ink); color: #f4f3ef; }
 .closer :focus-visible { outline-color: var(--cl-ink); }
+
+/* ---- form states ---- */
+.fld[data-invalid] .field { border-color: #e08a7f; }
+.fld-err { margin: 0; font-size: 13px; color: #f0a99f; }
+.fld-hint { margin: -2px 0 0; justify-self: end; font-family: var(--mono); font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.form-err { margin: 0; font-family: var(--sans); font-size: 14px; line-height: 1.55; color: #f0a99f; }
+.form-err a { color: var(--bone); text-underline-offset: 3px; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.spin {
+  width: 14px; height: 14px; border-radius: 999px;
+  border: 1.5px solid rgba(11,10,8,.25); border-top-color: #0b0a08;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.done { padding: 28px 22px 32px; border: 1px solid var(--hair-gold); border-radius: var(--radius); background: rgba(212,180,117,.03); outline: none; }
+@media (min-width: 768px) { .done { padding: 44px 40px 48px; } }
+.done-sum { display: grid; margin: 32px 0 0; border-top: 1px solid var(--hair); }
+.done-sum > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+@media (min-width: 640px) { .done-sum > div { grid-template-columns: 140px 1fr; gap: 16px; } }
+.done-sum dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
+.done-sum dd { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--fg-2); overflow-wrap: anywhere; }
 
 /* ---- reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
