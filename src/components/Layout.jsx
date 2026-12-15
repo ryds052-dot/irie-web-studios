@@ -7,7 +7,7 @@ const MAIL = `mailto:${EMAIL}?subject=${encodeURIComponent("Project inquiry")}`;
 
 function Wordmark() {
   return (
-    <Link to="/" className="wordmark" aria-label="IRIE. home">
+    <Link to="/" className="wordmark inline-flex min-h-11 items-center" aria-label="IRIE. home">
       IRIE<span className="dot">.</span>
     </Link>
   );
@@ -64,7 +64,7 @@ export default function Layout({ children }) {
 
             <Link
               to="/contact"
-              className="inline-flex h-8 items-center rounded-md border border-gold/40 px-3 text-[12px] font-medium text-gold transition-colors hover:border-gold md:hidden"
+              className="relative inline-flex h-8 items-center rounded-md border border-gold/40 px-3 text-[12px] font-medium text-gold transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] hover:border-gold md:hidden"
             >
               Start
             </Link>

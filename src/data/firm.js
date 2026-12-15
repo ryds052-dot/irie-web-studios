@@ -88,22 +88,22 @@ export const PROJECT_TYPES = ["Custom software", "Automation", "Security", "Flag
 export const META = {
   "/": {
     t: "IRIE. — Custom Software Engineering & Digital Infrastructure",
-    d: "Principal-led software engineering firm in Kingston, delivering globally. Custom web applications, operational automation and hardened digital infrastructure, scoped in writing.",
+    d: "Principal-led software engineering from Kingston, delivered globally. Custom web apps, automation and hardened infrastructure, scoped in writing.",
     h1: "Custom software. Engineered to scale.",
   },
   "/work": {
     t: "Systems — IRIE. Custom Software Engineering",
-    d: "Selected systems from IRIE.: private real estate enquiry, direct food ordering and hotel direct booking. Working preview builds you can open and use.",
+    d: "Selected systems and the full IRIE. service directory: custom builds, automation, security, hosting, compliance and SEO.",
     h1: "Selected systems.",
   },
   "/services": {
     t: "Capabilities — IRIE. Custom Software Engineering",
-    d: "Custom web applications and SaaS, commerce and operations automation, web and email security infrastructure, and flagship web engineering. Every engagement scoped in writing.",
+    d: "Custom web apps and SaaS, operations automation, web and email security, and flagship web engineering. Every engagement scoped in writing.",
     h1: "Systems built for leverage.",
   },
   "/studio": {
     t: "The Firm — IRIE. Custom Software Engineering",
-    d: "IRIE. is an independent, principal-led software engineering firm based in Kingston, serving operators worldwide. Every system is architected and shipped by the principals.",
+    d: "Independent, principal-led software engineering firm in Kingston, serving operators worldwide. Every system is built by the principals.",
     h1: "Principal-led engineering. Zero layers.",
   },
   "/contact": {
