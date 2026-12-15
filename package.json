@@ -12,6 +12,8 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@neon/config": "^1.15.0",
+    "@neon/env": "^2.1.26",
     "@tailwindcss/vite": "^4.1.7",
     "@vercel/analytics": "^2.0.1",
     "pg": "^8.23.1",
