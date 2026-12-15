@@ -1,14 +1,13 @@
-﻿import Seo from "../components/Seo";
+import Seo from "../components/Seo";
 import Contact from "../sections/Contact";
+import { META } from "../data/firm";
+
+const meta = META["/contact"];
 
 export default function ContactPage() {
   return (
     <>
-      <Seo
-        title="Contact - Irie Web Studios"
-        description="Tell us what you are building. Kingston, Jamaica. Replies within one business day."
-        path="/contact"
-      />
+      <Seo title={meta.t} description={meta.d} path="/contact" />
       <Contact />
     </>
   );

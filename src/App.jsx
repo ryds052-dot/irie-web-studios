@@ -1,4 +1,3 @@
-import WhatsAppFab from "./components/WhatsAppFab";
 import { Analytics } from "@vercel/analytics/react";
 import { Component, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
@@ -23,8 +22,8 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.e) {
       return (
-        <div style={{ background: "#080807", color: "#f4f3ef", minHeight: "100vh", padding: "40px", fontFamily: "monospace" }}>
-          <h1 style={{ color: "#c8a96a" }}>App crashed</h1>
+        <div style={{ background: "#070708", color: "#f4f3ef", minHeight: "100vh", padding: "40px", fontFamily: "monospace" }}>
+          <h1 style={{ color: "#d4b475" }}>App crashed</h1>
           <p style={{ marginTop: 12 }}>{String(this.state.e.message)}</p>
           <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, marginTop: 16, opacity: 0.7 }}>{String(this.state.e.stack)}</pre>
         </div>
@@ -58,7 +57,6 @@ function Site() {
 
   return (
     <>
-      <WhatsAppFab />
       <FxLayer />
       <Premium>
         <Layout>
@@ -69,7 +67,7 @@ function Site() {
               <Route path="/work/:slug" element={<CaseStudy />} />
               <Route path="/services" element={<Services />} />
               <Route path="/studio" element={<Studio />} />
-              <Route path="/pricing" element={<Navigate to="/services" replace />} />
+              <Route path="/pricing" element={<Navigate to="/work#directory" replace />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
