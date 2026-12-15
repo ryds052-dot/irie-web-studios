@@ -4,12 +4,12 @@
 // SLACK_WEBHOOK_URL set, that sink is skipped and the request still succeeds.
 //
 // Env (set in Vercel → Project → Settings → Environment Variables):
-//   DATABASE_URL       Postgres connection string (Neon via the Vercel Marketplace adds it)
+//   DATABASE_URL       Neon pooled connection string (neon env pull / Neon dashboard → Connect)
 //   SLACK_WEBHOOK_URL  Slack incoming webhook for the channel that should get leads
 //
 // GET /api/inquiry returns which sinks are configured (no secrets).
 
-import pg from "pg";
+import { neon } from "@neondatabase/serverless";
 
 const TYPES = ["Custom software", "Automation", "Security", "Flagship web"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -44,52 +44,49 @@ export function validate(v) {
   return errors;
 }
 
-let pool;
+// Neon's HTTP driver: one HTTPS round trip per query, no TCP pool to manage in a serverless function.
+let sql;
 function db() {
   if (!process.env.DATABASE_URL) return null;
-  if (!pool) {
-    const local = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL);
-    pool = new pg.Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: local ? false : { rejectUnauthorized: false },
-      max: 1,
-      idleTimeoutMillis: 5000,
-      connectionTimeoutMillis: 5000,
-    });
-  }
-  return pool;
+  if (!sql) sql = neon(process.env.DATABASE_URL);
+  return sql;
 }
 
-const SCHEMA = `
-create table if not exists inquiries (
-  id bigserial primary key,
-  created_at timestamptz not null default now(),
-  name text not null,
-  email text not null,
-  company text,
-  project_type text not null,
-  message text not null,
-  page text,
-  attribution jsonb not null default '{}'::jsonb,
-  ip_hash text,
-  user_agent text
-);
-create index if not exists inquiries_created_at_idx on inquiries (created_at desc);
-`;
+let schemaReady = false;
+const SCHEMA = [
+  `create table if not exists inquiries (
+    id bigserial primary key,
+    created_at timestamptz not null default now(),
+    name text not null,
+    email text not null,
+    company text,
+    project_type text not null,
+    message text not null,
+    page text,
+    attribution jsonb not null default '{}'::jsonb,
+    ip_hash text,
+    user_agent text
+  )`,
+  "create index if not exists inquiries_created_at_idx on inquiries (created_at desc)",
+  "create index if not exists inquiries_ip_hash_idx on inquiries (ip_hash, created_at desc)",
+];
 
 async function save(v, meta) {
-  const p = db();
-  if (!p) return { skipped: true };
-  await p.query(SCHEMA);
+  const q = db();
+  if (!q) return { skipped: true };
+  if (!schemaReady) {
+    for (const stmt of SCHEMA) await q.query(stmt);
+    schemaReady = true;
+  }
   // basic abuse guard: at most 5 inquiries per IP per hour
   if (meta.ipHash) {
-    const { rows } = await p.query(
+    const rows = await q.query(
       "select count(*)::int as n from inquiries where ip_hash = $1 and created_at > now() - interval '1 hour'",
       [meta.ipHash]
     );
     if (rows[0].n >= 5) return { limited: true };
   }
-  const { rows } = await p.query(
+  const rows = await q.query(
     `insert into inquiries (name, email, company, project_type, message, page, attribution, ip_hash, user_agent)
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
     [v.name, v.email, v.company || null, v.project_type, v.message, v.page || null, JSON.stringify(v.attr), meta.ipHash, meta.ua]
