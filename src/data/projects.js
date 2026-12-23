@@ -36,10 +36,10 @@ export const PROJECTS = [
   },
   {
     slug: "trini-yaad",
-    tone: "#8f1a1a",
+    tone: "#9a6b08",
     shots: {
-      desktop: "Trini-Yaad home page: Hot doubles. Heavy bass. beside a plate of doubles.",
-      detail: "A painted sound system beside four pepper levels, from none to heavy.",
+      desktop: "Trini-Yaad home page: the name in white and gold over a photo of doubles being unwrapped.",
+      detail: "The Trini-Yaad stall under string lights, beside the address and opening hours.",
       phone: "Trini-Yaad on a phone.",
     },
     index: "02",
@@ -62,10 +62,10 @@ export const PROJECTS = [
   },
   {
     slug: "saltgrass-house",
-    tone: "#c25a3c",
+    tone: "#1f5a66",
     shots: {
-      desktop: "Saltgrass House home page: a white sea wall house at dusk with a booking bar showing the price.",
-      detail: "Saltgrass House rooms grouped by side of the house, with nightly prices.",
+      desktop: "Saltgrass House home page: Twelve rooms on the sea wall, over the house at dusk, with a booking bar.",
+      detail: "A 3D model of the house at night with free rooms lit, above a rack of room keys.",
       phone: "Saltgrass House on a phone, with the booking bar filled in.",
     },
     index: "03",
