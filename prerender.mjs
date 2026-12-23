@@ -64,10 +64,10 @@ const head = (o) => {
 };
 
 // The hotel demo has its own look: preload its fonts and hero, not the studio's.
-const demoFonts = fs.readdirSync("dist/assets").filter((f) => /^(marcellus-latin-400-normal|instrument-sans-latin-wght-normal)-.*\.woff2$/.test(f));
+const demoFonts = fs.readdirSync("dist/assets").filter((f) => /^(gloock-latin-400-normal|instrument-sans-latin-wght-normal)-.*\.woff2$/.test(f));
 const demoPreload = [
   ...demoFonts.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`),
-  '<link rel="preload" as="image" imagesrcset="/demo/saltgrass/hero-dusk-1600.webp 1600w, /demo/saltgrass/hero-dusk-2560.webp 2560w" imagesizes="max(100vw, 179svh)" fetchpriority="high" />',
+  '<link rel="preload" as="image" imagesrcset="/demo/saltgrass/walk-arrive-m.webp 1600w, /demo/saltgrass/walk-arrive.webp 2560w" imagesizes="max(100vw, 179svh)" fetchpriority="high" />',
 ].join("");
 
 let count = 0;

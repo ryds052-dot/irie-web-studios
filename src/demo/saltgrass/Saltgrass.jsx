@@ -1,20 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import "@fontsource/marcellus/latin-400.css";
+import "@fontsource/gloock/latin-400.css";
 import "@fontsource-variable/instrument-sans/wght.css";
 import Seo from "../../components/Seo";
 import { COMMISSION, CURRENCIES, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, nightlyRate, setCurrency, stayNights, stayTotal, todayIso, unitFree } from "./data";
 import { Icon, Modal, calm, plural } from "./parts";
 import Calendar from "./Calendar";
-import HeroScene from "./HeroScene";
-import HouseModel from "./HouseModel";
+import Rooms from "./Rooms";
+import Walk from "./Walk";
 import RoomDrawer from "./RoomDrawer";
-import OchiMap from "./OchiMap";
 import "./saltgrass.css";
 
 // first arrival about three weeks out where the default stay is easy to book:
 // the first room type has a free room, and enough of the house is open (and
-// enough booked) for the lit windows to mean something
+// enough booked) for choosing dates to mean something
 function defaultArrive() {
   let d = addDays(todayIso(), 21);
   for (let i = 0; i < 60; i++, d = addDays(d, 1)) {
@@ -33,12 +32,10 @@ const DAY = { weekday: "short", day: "numeric", month: "short" };
 const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
 
 export default function Saltgrass() {
-  const hero = useRef(null);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
   const [rev, setRev] = useState(0);
   const [place, setPlace] = useState(0);
-  const [shown, setShown] = useState(0);
   const [cal, setCal] = useState(false);
   const [drawer, setDrawer] = useState(null);
   const [form, setForm] = useState(() => ({ arrive: defaultArrive(), nights: 4, guests: 2, type: ROOM_TYPES[0].key, unit: null }));
@@ -59,27 +56,17 @@ export default function Saltgrass() {
     document.getElementById("boot")?.remove();
     document.documentElement.style.overflow = "";
     const prev = document.body.style.background;
-    document.body.style.background = "#0b2420";
+    document.body.style.background = "#08222b";
     return () => { document.body.style.background = prev; };
   }, []);
 
-  // scroll turns the hero from dusk to night
+  // the header turns solid once the walk is over
   useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = hero.current;
-      if (!el) return;
-      const run = el.offsetHeight - window.innerHeight;
-      const k = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / Math.max(1, run * 0.85)));
-      el.style.setProperty("--n", run > 40 ? k.toFixed(3) : 0);
-      setSolid(el.getBoundingClientRect().bottom < 90);
-    };
-    const on = () => { raf ||= requestAnimationFrame(read); };
-    read();
+    const el = document.getElementById("rooms");
+    const on = () => setSolid(el.getBoundingClientRect().top < 90);
+    on();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+    return () => window.removeEventListener("scroll", on);
   }, []);
 
   // header link for the section in view
@@ -109,13 +96,13 @@ export default function Saltgrass() {
   const openCal = () => { setMenu(false); setCal(true); };
   const closeCal = useCallback(() => setCal(false), []);
   const saveDates = (d) => { set(d); setCal(false); };
-  const chooseUnit = (id) => set(id ? { unit: id, type: UNITS.find((u) => u.id === id).type } : { unit: null });
 
   const leave = addDays(form.arrive, form.nights);
   const room = TYPE[form.type];
   const total = stayTotal(room.from, form.arrive, form.nights);
-  const freeOf = (key) => UNITS.filter((u) => u.type === key && unitFree(u.id, form.arrive, form.nights)).length;
-  const free = freeOf(form.type);
+  const openIds = UNITS.filter((u) => unitFree(u.id, form.arrive, form.nights));
+  const openUnits = openIds.length;
+  const free = openIds.filter((u) => u.type === form.type).length;
   const tooSmall = room.sleeps < form.guests;
 
   const request = (f) => {
@@ -128,6 +115,30 @@ export default function Saltgrass() {
     setForm(f);
     request(f);
   };
+
+  const captions = [
+    <>
+      <h1>Saltgrass <br />House</h1>
+      <p className="sg-cap-sub">Twelve rooms on the sea wall in Ocho Rios. Scroll to walk in.</p>
+    </>,
+    <>
+      <h2>The door is always open</h2>
+      <p>Rum punch in the lounge at six. Nobody will ask you to put shoes on.</p>
+    </>,
+    <>
+      <h2>Dinner is on the wall at eight</h2>
+      <p>Six tables, candles, and whatever the boats brought in.</p>
+    </>,
+    <>
+      <h2>Then the sea wakes you up</h2>
+      <p>Fold the shutters back and the reef is forty metres out.</p>
+    </>,
+    <>
+      <h2>Breakfast runs until eleven</h2>
+      <p>You are on holiday. Stay for a second pot.</p>
+      <button onClick={openCal} className="sg-btn">Choose your dates</button>
+    </>,
+  ];
 
   return (
     <div className="sg">
@@ -164,111 +175,73 @@ export default function Saltgrass() {
       )}
 
       <main>
-        {/* hero: dusk to night */}
-        <section id="top" className="sg-hero" ref={hero}>
-          <div className="sg-hero-pin">
-            <HeroScene wrap={hero} />
-            <div className="sg-hero-shade" aria-hidden="true" />
-            <div className="sg-hero-copy">
-              <h1>Twelve rooms on the sea wall</h1>
-              <p className="sg-hero-sub">A family house in Ocho Rios since 1962. Eight minutes from Dunn’s River, forty metres from the reef.</p>
-              <p className="sg-hero-night" aria-hidden="true">After dark, the lit windows are the free ones.</p>
+        <Walk captions={captions}>
+          <form className="sg-book" onSubmit={(e) => { e.preventDefault(); request(form); }} aria-label="Book a stay">
+            <button type="button" className="sg-f sg-f-dates" onClick={openCal} aria-haspopup="dialog">
+              <span>Dates</span>
+              <b>{niceDate(form.arrive, DAY)} to {niceDate(leave, DAY)}</b>
+            </button>
+            <label className="sg-f sg-f-guests">
+              <span>Guests</span>
+              <select value={form.guests} onChange={(e) => set({ guests: Number(e.target.value) })}>
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label className="sg-f sg-f-room">
+              <span>{unitOk ? `Room ${form.unit}` : "Room"}</span>
+              <select value={form.type} onChange={(e) => set({ type: e.target.value, unit: null })}>
+                {ROOM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
+              </select>
+            </label>
+            <div className="sg-f sg-f-total" aria-live="polite">
+              <span>{plural(form.nights, "night")}</span>
+              <b>{!free ? "Fully booked" : tooSmall ? `Sleeps ${room.sleeps}` : money(total)}</b>
             </div>
+            <button type="submit" className="sg-btn" disabled={!free || tooSmall}>Request to book</button>
+          </form>
+        </Walk>
 
-            <form className="sg-book" onSubmit={(e) => { e.preventDefault(); request(form); }} aria-label="Book a stay">
-              <button type="button" className="sg-f sg-f-dates" onClick={openCal} aria-haspopup="dialog">
-                <span>Dates</span>
-                <b>{niceDate(form.arrive, DAY)} to {niceDate(leave, DAY)}</b>
-              </button>
-              <label className="sg-f sg-f-guests">
-                <span>Guests</span>
-                <select value={form.guests} onChange={(e) => set({ guests: Number(e.target.value) })}>
-                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-              <label className="sg-f sg-f-room">
-                <span>{unitOk ? `Room ${form.unit}` : "Room"}</span>
-                <select value={form.type} onChange={(e) => set({ type: e.target.value, unit: null })}>
-                  {ROOM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
-                </select>
-              </label>
-              <div className="sg-f sg-f-total" aria-live="polite">
-                <span>{plural(form.nights, "night")}</span>
-                <b>{!free ? "Fully booked" : tooSmall ? `Sleeps ${room.sleeps}` : money(total)}</b>
-              </div>
-              <button type="submit" className="sg-btn" disabled={!free || tooSmall}>Request to book</button>
-            </form>
-          </div>
-        </section>
-
-        {/* the house, in 3D */}
-        <section id="house" className="sg-house" aria-label="Pick your window">
-          <HouseModel
-            arrive={form.arrive} leave={leave} nights={form.nights} guests={form.guests} selected={form.unit}
-            onSelect={chooseUnit} onOpenType={setDrawer} onBook={bookUnit} onDates={openCal}
-          />
-        </section>
-
-        {/* rooms */}
         <section id="rooms" className="sg-rooms">
-          <div className="sg-rooms-photo" aria-hidden="true">
-            {ROOM_TYPES.map((t, i) => <img key={t.key} src={t.gallery[0].src} alt="" loading="lazy" className={i === shown ? "is-on" : ""} />)}
+          <div className="sg-rooms-head">
+            <h2 className="sg-h2">Six ways to wake up</h2>
+            <p>
+              {plural(openUnits, "room")} of twelve free, {niceDate(form.arrive, DAY)} to {niceDate(leave, DAY)}, for {plural(form.guests, "guest")}.
+              {" "}<button className="sg-link" onClick={openCal}>Change dates</button>
+            </p>
           </div>
-          <div className="sg-rooms-list">
-            <h2 className="sg-h2">Six kinds of room, each with its own side of the house</h2>
-            <ul>
-              {ROOM_TYPES.map((t, i) => {
-                const n = freeOf(t.key);
-                return (
-                  <li key={t.key} className={i === shown ? "is-on" : ""} onPointerEnter={(e) => e.pointerType === "mouse" && setShown(i)}>
-                    <button onClick={() => setDrawer(t.key)} onFocus={() => setShown(i)}>
-                      <img src={t.gallery[0].src} alt={t.gallery[0].alt} loading="lazy" />
-                      <span className="sg-room-name">{t.name}</span>
-                      <span className="sg-room-price">{money(t.from)} a night</span>
-                      <span className="sg-room-note">{t.note}</span>
-                      <span className={"sg-room-free" + (n ? "" : " is-none")}>{n ? `${n} free on your dates` : "Booked on your dates"}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <Rooms arrive={form.arrive} nights={form.nights} guests={form.guests} onDetails={setDrawer} onBook={bookUnit} />
         </section>
 
-        {/* kitchen */}
         <section id="kitchen" className="sg-kitchen">
-          <img src="/demo/saltgrass/sea-wall-dinner.webp" alt="Lantern-lit tables along the sea wall, escovitch fish on the nearest" loading="lazy" />
-          <div className="sg-kitchen-in">
-            <h2 className="sg-h2">Dinner is whatever came in on the boats</h2>
-            <p>Delroy cooks a short menu at eight, and it changes with the catch. Guests eat first. The six tables left over go to whoever messages soonest.</p>
+          <div className="sg-wrap">
+            <h2>Tonight, if the boats were lucky</h2>
             <ul>
               {MENU.map(([dish, side]) => <li key={dish}><strong>{dish}</strong><span>{side}</span></li>)}
             </ul>
+            <p>Delroy cooks at eight and the menu changes with the catch. Guests eat first. The six tables left over go to whoever messages soonest.</p>
           </div>
         </section>
 
         {/* around ochi */}
         <section id="ochi" className="sg-ochi">
-          <div className="sg-wrap">
-            <h2 className="sg-h2">Out the gate and in the water in minutes</h2>
-            <div className="sg-ochi-grid">
-              <OchiMap active={place} onPick={setPlace} />
-              <ul className="sg-places">
-                {OCHI.map((o, i) => (
-                  <li key={o.name}>
-                    <button onClick={() => setPlace(i)} aria-expanded={i === place}>
-                      <span>{o.name}</span><b>{o.time}</b>
-                    </button>
-                    <div className="sg-place-more" inert={i !== place}><p>{o.line} Kemar can drive you.</p></div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <img src="/demo/saltgrass/sea-gate.webp" alt="The white gate in the garden wall, open sea behind it" loading="lazy" />
+          <div className="sg-ochi-in">
+            <h2 className="sg-h2">Out the gate and into the water</h2>
+            <ul className="sg-places">
+              {OCHI.map((o, i) => (
+                <li key={o.name}>
+                  <button onClick={() => setPlace(i)} aria-expanded={i === place}>
+                    <span>{o.name}</span><b>{o.time}</b>
+                  </button>
+                  <div className="sg-place-more" inert={i !== place}><p>{o.line} Kemar can drive you.</p></div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        {/* a word from guests */}
         <section className="sg-word" aria-label="Sample guest reviews">
+          <img src="/demo/saltgrass/breadfruit-patio.webp" alt="" loading="lazy" />
           <div className="sg-wrap">
             <blockquote key={rev} aria-live="polite">{REVIEWS[rev].q}</blockquote>
             <div className="sg-word-by">
@@ -299,7 +272,7 @@ export default function Saltgrass() {
 
         {/* closing */}
         <section className="sg-close">
-          <img src="/demo/saltgrass/house-night.webp" alt="The house at night with its windows lit" loading="lazy" />
+          <img src="/demo/saltgrass/night-sea.webp" srcSet="/demo/saltgrass/night-sea-m.webp 1400w, /demo/saltgrass/night-sea.webp 2560w" sizes="max(100vw, 178svh)" alt="The house from the water after dark, every window lit" loading="lazy" />
           <div>
             <h2>We’ll leave a light on</h2>
             <button onClick={openCal} className="sg-btn">Choose dates</button>
@@ -320,7 +293,7 @@ export default function Saltgrass() {
         typeKey={drawer}
         onClose={() => setDrawer(null)}
         arrive={form.arrive} nights={form.nights} guests={form.guests} selected={form.unit}
-        onPickUnit={(id) => { chooseUnit(id); setDrawer(null); setTimeout(() => scrollTo("house"), 60); }}
+        onPickUnit={(id) => { setDrawer(null); bookUnit(id); }}
       />
 
       <Modal open={Boolean(sent)} onClose={() => setSent(null)} className="sg-dialog" labelledBy="sg-dlg-t">
