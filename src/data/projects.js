@@ -62,10 +62,10 @@ export const PROJECTS = [
   },
   {
     slug: "saltgrass-house",
-    tone: "#1f5a66",
+    tone: "#a8553f",
     shots: {
-      desktop: "Saltgrass House home page: Twelve rooms on the sea wall, over the house at dusk, with a booking bar.",
-      detail: "A 3D model of the house at night with free rooms lit, above a rack of room keys.",
+      desktop: "Saltgrass House home page: the hotel name over the white house at sunset, with a booking bar.",
+      detail: "The Saltgrass House rooms, one open photo beside a strip of the others.",
       phone: "Saltgrass House on a phone, with the booking bar filled in.",
     },
     index: "03",
