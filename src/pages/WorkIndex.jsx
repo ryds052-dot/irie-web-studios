@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
 import { PageBand, SectionHead, Closer } from "../components/Page";
 import ServiceDirectory from "../components/ServiceDirectory";
+import { SystemsList } from "../components/Shots";
 import { PROJECTS } from "../data/projects";
 import { META } from "../data/firm";
 import { CARE_PLANS, TERMS, SERVICE_COUNT, DIRECTORY, SHOW_RATES } from "../data/directory";
@@ -33,17 +34,7 @@ export default function WorkIndex() {
           <SectionHead eyebrow="Previews" n="02.1" title="Open, clickable, documented.">
             Each one documents the brief, the architecture and the result. Open it and use it the way a customer would.
           </SectionHead>
-          <ul className="index">
-            {PROJECTS.map((p, i) => (
-              <li key={p.slug}>
-                <Link to={`/work/${p.slug}`} className="index-row">
-                  <span className="index-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="index-name">{p.title}</span>
-                  <span className="index-meta">{p.outcome}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SystemsList />
         </div>
       </section>
 

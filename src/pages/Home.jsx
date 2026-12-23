@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
 import { Eyebrow, SectionHead, Closer } from "../components/Page";
 import { CREDIBILITY, PILLARS, PROCESS, FAQS, META } from "../data/firm";
-import { PROJECTS } from "../data/projects";
+import { Showcase } from "../components/Shots";
 
 const meta = META["/"];
 
@@ -41,6 +41,8 @@ export default function Home() {
             </Link>
           </div>
 
+          <Showcase />
+
           <ul className="hgrid hgrid-4 cred mt-14 md:mt-24" aria-label="How we work">
             {CREDIBILITY.map(([n, k, v]) => (
               <li key={k} className="cell">
@@ -74,30 +76,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* systems */}
-      <section className="block">
-        <div className="wrap rise">
-          <SectionHead eyebrow="Systems" n="01.2" title="Selected systems.">
-            Working preview builds across private real estate, food ordering and hospitality. Open one and use it the way a customer would.
-          </SectionHead>
-          <ul className="index">
-            {PROJECTS.map((p, i) => (
-              <li key={p.slug}>
-                <Link to={`/work/${p.slug}`} className="index-row">
-                  <span className="index-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="index-name">{p.title}</span>
-                  <span className="index-meta">{p.outcome}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* process */}
-      <section className="block">
+      <section className="block block-raised">
         <div className="wrap rise">
-          <SectionHead eyebrow="Process" n="01.3" title="Scoped before a line is written.">
+          <SectionHead eyebrow="Process" n="01.2" title="Scoped before a line is written.">
             A fixed sequence from first call to production, with the scope and fee agreed in writing up front.
           </SectionHead>
           <ol className="hgrid hgrid-4 hgrid-stack">
@@ -116,7 +98,7 @@ export default function Home() {
       <section className="block">
         <div className="wrap rise">
           <div className="sec-head mb-0">
-            <Eyebrow n="01.4">Questions</Eyebrow>
+            <Eyebrow n="01.3">Questions</Eyebrow>
             <div className="faq">
               {FAQS.map(([q, a], i) => (
                 <div key={q} className="faq-item">

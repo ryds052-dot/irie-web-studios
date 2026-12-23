@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import { PROJECTS, getProject } from "../data/projects";
+import { ScreenShot, PhoneShot } from "../components/Shots";
 import { Closer } from "../components/Page";
 import NotFound from "./NotFound";
 
@@ -36,6 +37,10 @@ export default function CaseStudy() {
             </a>
           </div>
 
+          <div className="stage mt-12 md:mt-16">
+            <ScreenShot project={p} eager />
+          </div>
+
           <dl className="case-figures">
             {p.results.map(([v, l]) => (
               <div key={l}>
@@ -44,8 +49,6 @@ export default function CaseStudy() {
               </div>
             ))}
           </dl>
-
-
 
           <div className="mt-12 grid gap-12 md:grid-cols-[1fr_2fr] md:mt-16">
             <div>
@@ -79,6 +82,11 @@ export default function CaseStudy() {
                 </figure>
               )}
             </div>
+          </div>
+
+          <div className="case-pair mt-16">
+            <ScreenShot project={p} view="detail" sizes="(min-width: 900px) 800px, 100vw" />
+            <PhoneShot project={p} />
           </div>
 
           <Link to={`/work/${next.slug}`} className="case-next mt-16">
