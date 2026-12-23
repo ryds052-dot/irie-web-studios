@@ -16,7 +16,7 @@
   --bone: #f4f3ef;
   --fg-2: #d8d6d0;
   --mute: #a4a29b;
-  --dim: #6f6d67;
+  --dim: #807e77; /* 4.6:1 or better on every ink surface (WCAG AA) */
   --gold: #d4b475;
   --gold-hi: #e6cd9a;
   --gold-glow: rgba(212, 180, 117, 0.06);
