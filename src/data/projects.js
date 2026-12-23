@@ -1,6 +1,12 @@
 export const PROJECTS = [
   {
     slug: "earth-family-farms",
+    tone: "#4f7a4a",
+    shots: {
+      desktop: "Earth Family Farms home page: a forested ridge above the sea with the headline A hundred acres above Ocho Rios.",
+      detail: "The land drawing lit by the sun, with controls for the month and the time of day.",
+      phone: "Earth Family Farms on a phone.",
+    },
     index: "01",
     status: "PREVIEW BUILD",
     title: "Earth Family Farms",
@@ -30,6 +36,12 @@ export const PROJECTS = [
   },
   {
     slug: "trini-yaad",
+    tone: "#9a6b08",
+    shots: {
+      desktop: "Trini-Yaad home page: the name in white and gold over a photo of doubles being unwrapped.",
+      detail: "The Trini-Yaad stall under string lights, beside the address and opening hours.",
+      phone: "Trini-Yaad on a phone.",
+    },
     index: "02",
     status: "PREVIEW BUILD",
     title: "Trini-Yaad",
@@ -50,6 +62,12 @@ export const PROJECTS = [
   },
   {
     slug: "saltgrass-house",
+    tone: "#a8553f",
+    shots: {
+      desktop: "Saltgrass House home page: the hotel name over the white house at sunset, with a booking bar.",
+      detail: "The Saltgrass House rooms, one open photo beside a strip of the others.",
+      phone: "Saltgrass House on a phone, with the booking bar filled in.",
+    },
     index: "03",
     status: "CONCEPT BUILD",
     title: "Saltgrass House",
