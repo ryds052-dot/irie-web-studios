@@ -1,44 +1,38 @@
-import { useEffect, useRef, useState } from "react";
-import { LOWEST, addDays, houseFull, iso, moneyShort, nightlyRate, todayIso } from "./data";
-import { Icon } from "./parts";
+import { useState } from "react";
+import { LOWEST, MAX_NIGHTS, addDays, houseFull, iso, money, moneyShort, nightlyRate, niceDate, stayNights, todayIso } from "./data";
+import { Icon, Modal, plural } from "./parts";
 
-const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function monthDays(year, month) {
-  const first = new Date(year, month, 1, 12);
-  const lead = (first.getDay() + 6) % 7; // Monday first
+  const lead = (new Date(year, month, 1, 12).getDay() + 6) % 7; // Monday first
   const count = new Date(year, month + 1, 0).getDate();
   return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => iso(new Date(year, month, i + 1, 12)))];
 }
+const gap = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 
-function Month({ year, month, arrive, nights, onPick }) {
+function Month({ year, month, from, to, onPick, onPeek }) {
   const min = addDays(todayIso(), 1);
-  const end = addDays(arrive, Number(nights));
   const label = new Date(year, month, 1, 12).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   return (
     <div className="sg-cal-month">
-      <p className="sg-cal-title">{label}</p>
-      <div className="sg-cal-grid" role="grid" aria-label={label}>
-        {WEEK.map((w, i) => <span key={i} className="sg-cal-w" aria-hidden="true">{w}</span>)}
+      <h3>{label}</h3>
+      <div className="sg-cal-grid">
+        {WEEK.map((w) => <span key={w} className="sg-cal-w" aria-hidden="true">{w}</span>)}
         {monthDays(year, month).map((day, i) => {
           if (!day) return <span key={`x${i}`} />;
-          const past = day < min;
-          const full = !past && houseFull(day);
-          const inStay = day >= arrive && day < end;
+          const past = day < min, full = !past && houseFull(day);
           const rate = nightlyRate(LOWEST, day);
-          const n = Number(day.slice(8));
+          const cls = ["sg-cal-d", day === from && "is-from", day === to && "is-to", to && day > from && day < to && "is-in", full && "is-full"].filter(Boolean).join(" ");
           return (
             <button
-              key={day}
-              type="button"
-              disabled={past || full}
-              className={"sg-cal-d" + (inStay ? " is-stay" : "") + (day === arrive ? " is-start" : "") + (full ? " is-full" : "") + (rate > LOWEST * 1.2 ? " is-peak" : "")}
-              aria-pressed={day === arrive}
-              aria-label={`${new Date(day + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}${full ? ", fully booked" : past ? "" : `, from US$${rate}`}`}
-              onClick={() => onPick(day)}
+              key={day} type="button" disabled={past} className={cls} data-day={day}
+              aria-pressed={day === from || day === to}
+              aria-label={`${niceDate(day, { weekday: "long", day: "numeric", month: "long" })}${full ? ", house full" : past ? "" : `, from ${money(rate)}`}`}
+              onClick={() => onPick(day)} onPointerEnter={() => onPeek(day)} onFocus={() => onPeek(day)}
             >
-              <span className="sg-cal-n">{n}</span>
-              <span className="sg-cal-p">{past ? "" : full ? "Full" : moneyShort(rate)}</span>
+              <span>{Number(day.slice(8))}</span>
+              <small>{past ? "" : full ? "Full" : moneyShort(rate)}</small>
             </button>
           );
         })}
@@ -47,47 +41,67 @@ function Month({ year, month, arrive, nights, onPick }) {
   );
 }
 
-export default function Calendar({ arrive, nights, onPick, onClose }) {
-  const ref = useRef(null);
-  const a = new Date(arrive + "T12:00:00");
-  const [cursor, setCursor] = useState({ y: a.getFullYear(), m: a.getMonth() });
+function Body({ arrive, nights, onSave, onClose }) {
+  const [from, setFrom] = useState(arrive);
+  const [to, setTo] = useState(addDays(arrive, nights));
+  const [peek, setPeek] = useState(null);
+  const [note, setNote] = useState("");
+  const [cursor, setCursor] = useState(() => ({ y: Number(arrive.slice(0, 4)), m: Number(arrive.slice(5, 7)) - 1 }));
   const now = new Date();
   const atStart = cursor.y === now.getFullYear() && cursor.m === now.getMonth();
+  const shift = (d) => setCursor((c) => ({ y: c.y + Math.floor((c.m + d) / 12), m: (((c.m + d) % 12) + 12) % 12 }));
   const next = cursor.m === 11 ? { y: cursor.y + 1, m: 0 } : { y: cursor.y, m: cursor.m + 1 };
 
-  useEffect(() => {
-    const down = (e) => ref.current && !ref.current.contains(e.target) && !e.target.closest?.("[data-cal-toggle]") && onClose();
-    const key = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("pointerdown", down);
-    document.addEventListener("keydown", key);
-    ref.current?.querySelector(".sg-cal-d.is-start, .sg-cal-d:not(:disabled)")?.focus({ preventScroll: true });
-    return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
-  }, [onClose]);
-
-  const shift = (d) => setCursor((c) => {
-    const m = c.m + d;
-    return { y: c.y + Math.floor(m / 12), m: ((m % 12) + 12) % 12 };
-  });
+  const problem = (a, b) => {
+    const n = gap(a, b);
+    if (n > MAX_NIGHTS) return `Stays run up to ${MAX_NIGHTS} nights. Pick an earlier day to leave.`;
+    const full = stayNights(a, n).find(houseFull);
+    return full ? `The house is full on ${niceDate(full)}. Pick a day before that to leave.` : "";
+  };
+  const pick = (day) => {
+    setNote("");
+    if (to || day <= from) {
+      if (houseFull(day)) return setNote(`The house is full on ${niceDate(day)}. Pick another day to arrive.`);
+      setFrom(day);
+      setTo(null);
+      return;
+    }
+    const p = problem(from, day);
+    if (p) return setNote(p);
+    setTo(day);
+  };
+  const end = to ?? (peek && peek > from && !problem(from, peek) ? peek : null);
+  const n = to ? gap(from, to) : 0;
 
   return (
-    <div className="sg-cal" ref={ref} role="dialog" aria-label="Choose your arrival date">
+    <div className="sg-cal">
       <div className="sg-cal-head">
-        <p><strong>Arrival</strong> · prices are the lowest nightly rate</p>
-        <div className="sg-cal-nav">
-          <button type="button" onClick={() => shift(-1)} disabled={atStart} aria-label="Previous month">←</button>
-          <button type="button" onClick={() => shift(1)} aria-label="Next month">→</button>
-          <button type="button" onClick={onClose} aria-label="Close calendar" className="sg-cal-x"><Icon name="close" size={18} /></button>
+        <h2 id="sg-cal-t">{to ? "Your nights" : "Now pick the day you leave"}</h2>
+        <button type="button" onClick={onClose} aria-label="Close calendar" className="sg-x"><Icon name="close" /></button>
+      </div>
+      <div className="sg-cal-body">
+        <button type="button" className="sg-cal-step" onClick={() => shift(-1)} disabled={atStart} aria-label="Earlier month"><Icon name="left" /></button>
+        <div className="sg-cal-months" onPointerLeave={() => setPeek(null)}>
+          {[cursor, next].map((c) => <Month key={`${c.y}-${c.m}`} year={c.y} month={c.m} from={from} to={end} onPick={pick} onPeek={setPeek} />)}
         </div>
+        <button type="button" className="sg-cal-step" onClick={() => shift(1)} aria-label="Later month"><Icon name="right" /></button>
       </div>
-      <div className="sg-cal-months">
-        <Month year={cursor.y} month={cursor.m} arrive={arrive} nights={nights} onPick={onPick} />
-        <Month year={next.y} month={next.m} arrive={arrive} nights={nights} onPick={onPick} />
-      </div>
-      <div className="sg-cal-key">
-        <span><i className="k-stay" />Your stay</span>
-        <span><i className="k-peak" />Peak nights</span>
-        <span><i className="k-full" />Fully booked</span>
+      <div className="sg-cal-foot">
+        <p aria-live="polite">
+          {note || (to
+            ? <><strong>{niceDate(from)} to {niceDate(to)}</strong> {plural(n, "night")}</>
+            : <><strong>Arriving {niceDate(from)}</strong> Prices are the lowest room that night</>)}
+        </p>
+        <button type="button" className="sg-btn" disabled={!to} onClick={() => onSave({ arrive: from, nights: n })}>Use these dates</button>
       </div>
     </div>
+  );
+}
+
+export default function Calendar({ open, onClose, ...rest }) {
+  return (
+    <Modal open={open} onClose={onClose} className="sg-dialog sg-dialog-cal" labelledBy="sg-cal-t">
+      <Body onClose={onClose} {...rest} />
+    </Modal>
   );
 }

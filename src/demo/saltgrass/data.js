@@ -1,30 +1,18 @@
 // Saltgrass House is a fictional hotel: a concept build by Irie Web Studios.
 // Every name, price, booking and review below is sample content for the demo.
 
-// Photo slots. With src set, the photo shows; with src null, a designed colour
-// plate (scene) stands in. house-dusk*, sea-wall-dinner, four-poster,
-// teal-cottage, balcony-breakfast, lookout-lounge and breadfruit-patio were generated for this demo with Higgsfield. The rest are from Pixabay under the Pixabay Content
-// License (free use, no attribution required), resized to WebP:
-//   palms-sunset      pixabay.com/photos/bali-palm-trees-sunset-travel-2975787/
-//   infinity-pool     pixabay.com/photos/infinity-pool-pool-swimming-pool-2396808/
-//   terrace-dusk      pixabay.com/photos/hotel-pool-sea-dusk-water-blue-928937/
+// Photo credits. The walk-* scenes, night-sea, hibiscus-room, teal-cottage and
+// breadfruit-patio were generated for this demo with Higgsfield. The rest are
+// from Pixabay under the Pixabay Content License (free use, no attribution
+// required), resized to WebP:
 //   sea-gate          pixabay.com/photos/clearwater-villa-ocean-view-barbados-1549550/
 //   water-garden      pixabay.com/photos/pool-resort-tropical-palm-trees-1008338/
 //   garden-sea        pixabay.com/photos/indonesia-resort-private-pool-4889788/
-//   bedroom-luxe      pixabay.com/photos/bed-hotel-luxurious-bedroom-4416515/
-//   cottage-night     pixabay.com/photos/full-moon-night-house-garden-229629/
-export const PHOTOS = {
-  hero: { src: "/demo/saltgrass/house-dusk-hero.webp", scene: "dusk", alt: "The white house on the sea wall at dusk, its pool holding the sunset" },
-  intro: { src: "/demo/saltgrass/house-dusk.webp", scene: "dusk", alt: "Saltgrass House on the sea wall at dusk" },
-  dining: { src: "/demo/saltgrass/sea-wall-dinner.webp", scene: "night", alt: "Lantern-lit tables along the sea wall, escovitch fish on the nearest" },
-};
-
 export const NAV = [
   { id: "rooms", label: "Rooms" },
-  { id: "plan", label: "Property plan" },
+  { id: "kitchen", label: "Kitchen" },
   { id: "ochi", label: "Around Ochi" },
-  { id: "dining", label: "Dining" },
-  { id: "stay", label: "How to book" },
+  { id: "stay", label: "Your stay" },
 ];
 
 export const GROUPS = [
@@ -46,10 +34,11 @@ export const ROOM_TYPES = [
     note: "Shutters open straight onto the water. You hear the reef before you see it.",
     amenities: ["Sea-facing balcony", "Rain shower", "Ceiling fan + A/C", "Mini fridge", "Snorkel set", "Blackout shutters"],
     plan: PLAN_KING,
+    crop: "30% 50%",
     gallery: [
-      { src: "/demo/saltgrass/four-poster.webp", scene: "noon", alt: "A mahogany four-poster with shutters folded open to the sea" },
-      { src: "/demo/saltgrass/infinity-pool.webp", scene: "morning", alt: "The pool and the sea below the room" },
-      { src: "/demo/saltgrass/terrace-dusk.webp", scene: "dusk", alt: "The terrace at dusk" },
+      { src: "/demo/saltgrass/walk-bedroom-m.webp", alt: "A mahogany four-poster with shutters folded open to the sea" },
+      { src: "/demo/saltgrass/walk-balcony-m.webp", alt: "Breakfast on the balcony outside" },
+      { src: "/demo/saltgrass/night-sea-m.webp", alt: "The house from the water after dark" },
     ],
   },
   {
@@ -57,10 +46,11 @@ export const ROOM_TYPES = [
     note: "Two beds, a daybed and a balcony wide enough for breakfast.",
     amenities: ["Breakfast balcony", "Daybed for a third guest", "Walk-in shower", "Ceiling fan + A/C", "Beach bag + towels", "Mini fridge"],
     plan: PLAN_TWIN,
+    crop: "62% 50%",
     gallery: [
-      { src: "/demo/saltgrass/balcony-breakfast.webp", scene: "morning", alt: "Breakfast for two on the balcony above the sea wall" },
-      { src: "/demo/saltgrass/sea-gate.webp", scene: "noon", alt: "The garden gate on the sea wall" },
-      { src: "/demo/saltgrass/palms-sunset.webp", scene: "night", alt: "Sunset through the palms" },
+      { src: "/demo/saltgrass/walk-balcony-m.webp", alt: "Breakfast for two on the balcony above the sea wall" },
+      { src: "/demo/saltgrass/sea-gate.webp", alt: "The garden gate on the sea wall" },
+      { src: "/demo/saltgrass/walk-dinner-m.webp", alt: "Dinner tables along the wall below" },
     ],
   },
   {
@@ -68,21 +58,23 @@ export const ROOM_TYPES = [
     note: "Ground floor, under the breadfruit tree, twelve steps from the pool.",
     amenities: ["Private patio", "Steps from the pool", "Outdoor shower", "Ceiling fan + A/C", "Hammock", "Coffee kit"],
     plan: PLAN_GARDEN,
+    crop: "42% 50%",
     gallery: [
-      { src: "/demo/saltgrass/breadfruit-patio.webp", scene: "garden", alt: "The patio and lap pool under the breadfruit tree" },
-      { src: "/demo/saltgrass/water-garden.webp", scene: "noon", alt: "The water garden under the palms" },
-      { src: "/demo/saltgrass/garden-sea.webp", scene: "morning", alt: "Flowering garden above the sea" },
+      { src: "/demo/saltgrass/breadfruit-patio.webp", alt: "The patio and lap pool under the breadfruit tree" },
+      { src: "/demo/saltgrass/water-garden.webp", alt: "The water garden under the palms" },
+      { src: "/demo/saltgrass/garden-sea.webp", alt: "Flowering garden above the sea" },
     ],
   },
   {
-    key: "hibiscus", group: "garden", name: "Hibiscus Room", sleeps: 2, size: "30 m²", from: 189, bed: "Four-poster king", view: "Walled garden",
+    key: "hibiscus", group: "garden", name: "Hibiscus Room", sleeps: 2, size: "30 m²", from: 189, bed: "Four-poster king", view: "Walled garden, then sea",
     note: "A four-poster in mahogany and a rain shower open to the garden wall.",
     amenities: ["Mahogany four-poster", "Open-air rain shower", "Ceiling fan + A/C", "Reading chair", "Garden patio", "Coffee kit"],
     plan: PLAN_GARDEN,
+    crop: "72% 50%",
     gallery: [
-      { src: "/demo/saltgrass/bedroom-luxe.webp", scene: "hibiscus", alt: "Soft linen, a lamp-lit headboard and a daybed" },
-      { src: "/demo/saltgrass/garden-sea.webp", scene: "garden", alt: "The flowering garden" },
-      { src: "/demo/saltgrass/water-garden.webp", scene: "dusk", alt: "Palms over the water garden" },
+      { src: "/demo/saltgrass/hibiscus-room.webp", alt: "A mahogany bed beside doors open to a walled hibiscus garden" },
+      { src: "/demo/saltgrass/garden-sea.webp", alt: "The flowering garden" },
+      { src: "/demo/saltgrass/water-garden.webp", alt: "Palms over the water garden" },
     ],
   },
   {
@@ -90,10 +82,11 @@ export const ROOM_TYPES = [
     note: "Top floor, wraparound veranda, and the best sunset seat in the house.",
     amenities: ["Wraparound veranda", "Separate lounge", "Soaking tub", "Ceiling fan + A/C", "Espresso machine", "Welcome rum punch"],
     plan: PLAN_SUITE,
+    crop: "58% 50%",
     gallery: [
-      { src: "/demo/saltgrass/lookout-lounge.webp", scene: "dusk", alt: "The suite lounge opening onto the veranda and the bay at sunset" },
-      { src: "/demo/saltgrass/terrace-dusk.webp", scene: "noon", alt: "The view from the top floor at dusk" },
-      { src: "/demo/saltgrass/infinity-pool.webp", scene: "night", alt: "The pool and the open sea" },
+      { src: "/demo/saltgrass/walk-lounge-m.webp", alt: "The suite lounge opening onto the veranda and the bay at sunset" },
+      { src: "/demo/saltgrass/night-sea-m.webp", alt: "The house from the water after dark" },
+      { src: "/demo/saltgrass/walk-arrive-m.webp", alt: "The house and pool at dusk" },
     ],
   },
   {
@@ -101,30 +94,31 @@ export const ROOM_TYPES = [
     note: "Two bedrooms, a kitchenette and its own gate onto the garden path.",
     amenities: ["Two bedrooms", "Kitchenette", "Own garden gate", "Ceiling fans + A/C", "Cot on request", "Porch with rockers"],
     plan: PLAN_COTTAGE,
+    crop: "40% 50%",
     gallery: [
-      { src: "/demo/saltgrass/teal-cottage.webp", scene: "garden", alt: "The teal cottage porch with two rockers under the breadfruit tree" },
-      { src: "/demo/saltgrass/cottage-night.webp", scene: "morning", alt: "The cottage garden at night" },
-      { src: "/demo/saltgrass/sea-gate.webp", scene: "hibiscus", alt: "The path to the sea gate" },
+      { src: "/demo/saltgrass/teal-cottage.webp", alt: "The teal cottage porch with two rockers under the breadfruit tree" },
+      { src: "/demo/saltgrass/garden-sea.webp", alt: "The garden above the sea" },
+      { src: "/demo/saltgrass/sea-gate.webp", alt: "The path to the sea gate" },
     ],
   },
 ];
 
 export const TYPE = Object.fromEntries(ROOM_TYPES.map((t) => [t.key, t]));
 
-// The twelve rooms, placed on the property plan (SVG 1000 x 620).
+// The twelve rooms.
 export const UNITS = [
-  { id: "101", type: "sea-king", floor: "ground", r: [120, 150, 170, 90] },
-  { id: "102", type: "sea-king", floor: "ground", r: [290, 150, 170, 90] },
-  { id: "103", type: "sea-twin", floor: "ground", r: [460, 150, 180, 90] },
-  { id: "104", type: "breadfruit", floor: "ground", r: [670, 150, 115, 80] },
-  { id: "105", type: "breadfruit", floor: "ground", r: [785, 150, 115, 80] },
-  { id: "106", type: "hibiscus", floor: "ground", r: [670, 230, 230, 75] },
-  { id: "C1", type: "cottage", floor: "ground", r: [130, 450, 170, 105] },
-  { id: "C2", type: "cottage", floor: "ground", r: [720, 450, 170, 105] },
-  { id: "201", type: "sea-king", floor: "upper", r: [120, 150, 170, 155] },
-  { id: "202", type: "sea-twin", floor: "upper", r: [290, 150, 170, 155] },
-  { id: "203", type: "lookout", floor: "upper", r: [460, 150, 180, 155] },
-  { id: "204", type: "hibiscus", floor: "upper", r: [670, 150, 230, 155] },
+  { id: "101", type: "sea-king", floor: "ground" },
+  { id: "102", type: "sea-king", floor: "ground" },
+  { id: "103", type: "sea-twin", floor: "ground" },
+  { id: "104", type: "breadfruit", floor: "ground" },
+  { id: "105", type: "breadfruit", floor: "ground" },
+  { id: "106", type: "hibiscus", floor: "ground" },
+  { id: "C1", type: "cottage", floor: "ground" },
+  { id: "C2", type: "cottage", floor: "ground" },
+  { id: "201", type: "sea-king", floor: "upper" },
+  { id: "202", type: "sea-twin", floor: "upper" },
+  { id: "203", type: "lookout", floor: "upper" },
+  { id: "204", type: "hibiscus", floor: "upper" },
 ];
 
 /* ---------- sample availability + pricing (deterministic, so it never flickers) ---------- */
@@ -170,7 +164,7 @@ export const niceDate = (day, opts = { weekday: "short", day: "numeric", month: 
   new Date(day + "T12:00:00").toLocaleDateString("en-GB", opts);
 
 export const houseFull = (day) => hash("full" + day) % 100 < 4;
-export const isBooked = (unitId, day) => houseFull(day) || hash(unitId + day) % 100 < 12;
+export const isBooked = (unitId, day) => houseFull(day) || hash(unitId + day) % 100 < 15;
 
 export const stayNights = (arrive, nights) => Array.from({ length: Number(nights) }, (_, i) => addDays(arrive, i));
 export const unitFree = (unitId, arrive, nights) => stayNights(arrive, nights).every((d) => !isBooked(unitId, d));
@@ -185,24 +179,24 @@ export function nightlyRate(base, day) {
   return Math.round((base * k) / 5) * 5;
 }
 export const stayTotal = (base, arrive, nights) => stayNights(arrive, nights).reduce((s, d) => s + nightlyRate(base, d), 0);
+export const MAX_NIGHTS = 14;
 export const LOWEST = Math.min(...ROOM_TYPES.map((t) => t.from));
 
-/* ---------- around Ochi (real places; drive times approximate; map not to scale) ---------- */
+/* ---------- around Ochi (real places; drive times approximate) ---------- */
 
-export const HOTEL_PIN = { x: 640, y: 168 };
 export const OCHI = [
-  { name: "Dunn's River Falls", time: "8 min", kind: "Climb", x: 270, y: 176, line: "Climb the falls hand in hand from the beach to the road. Go early and you beat the cruise crowds." },
-  { name: "Mystic Mountain", time: "10 min", kind: "Ride", x: 352, y: 232, line: "A chairlift through the canopy and a bobsled run back down the hill." },
-  { name: "Fern Gully", time: "12 min", kind: "Drive", x: 478, y: 318, line: "Three miles of road under tree ferns, where an old riverbed runs green and cool." },
-  { name: "Blue Hole", time: "20 min", kind: "Swim", x: 600, y: 362, line: "Cold, clear pools up in the hills. Jump from the ledge, or float and look up at the trees." },
-  { name: "Reggae Beach", time: "15 min", kind: "Beach", x: 846, y: 150, line: "A quieter cove east of town. Bring a book and stay for jerk at the shack." },
+  { name: "Dunn's River Falls", time: "8 min", line: "Climb the falls hand in hand from the beach to the road. Go early and you beat the cruise crowds." },
+  { name: "Mystic Mountain", time: "10 min", line: "A chairlift through the canopy and a bobsled run back down the hill." },
+  { name: "Fern Gully", time: "12 min", line: "Three miles of road under tree ferns, where an old riverbed runs green and cool." },
+  { name: "Blue Hole", time: "20 min", line: "Cold, clear pools up in the hills. Jump from the ledge, or float and look up at the trees." },
+  { name: "Reggae Beach", time: "15 min", line: "A quieter cove east of town. Bring a book and stay for jerk at the shack." },
 ];
 
 export const PERKS = [
-  { t: "Pickup from Montego Bay", d: "A driver meets you at arrivals with cold coconut water. The ride along the north coast takes about 90 minutes.", icon: "car" },
-  { t: "Breakfast on the sea wall", d: "Ackee and saltfish, fried dumpling and fresh juice, served until 11 because you're on holiday.", icon: "sun" },
-  { t: "Snorkels and kayaks", d: "The reef starts 40 metres out. All gear is free, and someone will show you the turtles.", icon: "wave" },
-  { t: "A host on WhatsApp", d: "One number for tables, drivers, tours and late checkout. Real people answer from 7am to 11pm.", icon: "chat" },
+  { t: "Pickup from Montego Bay", d: "A driver meets you at arrivals with cold coconut water. The ride along the north coast takes about 90 minutes." },
+  { t: "Breakfast on the sea wall", d: "Ackee and saltfish, fried dumpling and fresh juice, served until 11 because you're on holiday." },
+  { t: "Snorkels and kayaks", d: "The reef starts 40 metres out. All gear is free, and someone will show you the turtles." },
+  { t: "A host on WhatsApp", d: "One number for tables, drivers, tours and late checkout. Real people answer from 7am to 11pm." },
 ];
 
 export const MENU = [
@@ -220,14 +214,17 @@ export const REVIEWS = [
   { q: "They had a driver waiting at MBJ and a cold Ting in his hand. Five stars for that alone.", who: "Dwayne R.", from: "Kingston" },
 ];
 
+// what a booking site would take, for the comparison in the request dialog
+export const COMMISSION = 0.15;
+
 export const STEPS = [
-  ["Pick dates and a room", "Choose your nights, then pick your exact room off the property plan. Every price is shown up front."],
+  ["Pick your room", "Choose your nights, then the exact room. The full price shows before you ask."],
   ["Message the house", "Your request goes straight to the host on WhatsApp, with no booking engine and no wait."],
   ["Confirmed same day", "You get a written confirmation and a link to pay the deposit. The rest is due on arrival."],
 ];
 
 export const HOSTS = [
-  { n: "Simone", r: "Host & bookings", i: "S" },
-  { n: "Delroy", r: "Kitchen", i: "D" },
-  { n: "Kemar", r: "Driver & tours", i: "K" },
+  { n: "Simone", r: "Host & bookings" },
+  { n: "Delroy", r: "Kitchen" },
+  { n: "Kemar", r: "Driver & tours" },
 ];
