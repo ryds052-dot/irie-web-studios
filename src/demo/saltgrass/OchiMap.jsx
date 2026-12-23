@@ -10,24 +10,19 @@ export default function OchiMap({ active, onPick }) {
   return (
     <div className="sg-map">
       <svg viewBox="0 0 1000 420" className="sg-map-svg" role="group" aria-label="Map of places near the hotel, not to scale">
-        <defs>
-          <linearGradient id="sg-land" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1f4a45" />
-            <stop offset="1" stopColor="#163a37" />
-          </linearGradient>
-        </defs>
-        <rect width="1000" height="420" fill="#0f3633" />
-        <path d={`${COAST} L1000 420 L0 420Z`} fill="url(#sg-land)" />
-        <path d={COAST} fill="none" stroke="rgba(241,217,181,.55)" strokeWidth="2" />
+        <rect width="1000" height="420" className="sg-map-water" />
+        {[22, 48, 78].map((d) => <path key={d} d={COAST} transform={`translate(0 ${-d})`} className="sg-map-depth" />)}
+        <path d={`${COAST} L1000 420 L0 420Z`} className="sg-map-land" />
+        <path d={COAST} className="sg-map-coast" />
         {/* hills */}
         {[[180, 300, 140], [470, 380, 190], [760, 330, 160]].map(([x, y, r], i) => (
-          <g key={i} fill="none" stroke="rgba(244,238,228,.07)">
+          <g key={i} className="sg-map-hill">
             <circle cx={x} cy={y} r={r * 0.4} /><circle cx={x} cy={y} r={r * 0.65} /><circle cx={x} cy={y} r={r} />
           </g>
         ))}
         {/* main road */}
-        <path d="M0 196 C140 196 220 200 330 196 S520 200 640 192 S860 178 1000 172" fill="none" stroke="rgba(244,238,228,.18)" strokeWidth="3" />
-        <path d="M470 196 C470 240 480 280 478 318 S560 350 600 362" fill="none" stroke="rgba(244,238,228,.12)" strokeWidth="2" />
+        <path d="M0 196 C140 196 220 200 330 196 S520 200 640 192 S860 178 1000 172" className="sg-map-road" />
+        <path d="M470 196 C470 240 480 280 478 318 S560 350 600 362" className="sg-map-road" />
 
         <text x="40" y="60" className="sg-map-lbl sg-map-sea">Caribbean Sea</text>
         <text x="500" y="226" textAnchor="middle" className="sg-map-lbl">Ocho Rios</text>
@@ -51,7 +46,7 @@ export default function OchiMap({ active, onPick }) {
           >
             <circle r="22" className="sg-map-halo" />
             <circle r="9" className="sg-map-dot" />
-            <text y={o.y > 300 ? 34 : -18} textAnchor="middle" className="sg-map-name">{o.name}</text>
+            <text y={o.y > 300 ? 34 : o.y < 200 ? -32 : -18} textAnchor="middle" className={"sg-map-name" + (o.y < 200 ? " is-sea" : "")}>{o.name}</text>
           </g>
         ))}
 
@@ -59,10 +54,9 @@ export default function OchiMap({ active, onPick }) {
         <g transform={`translate(${HOTEL_PIN.x} ${HOTEL_PIN.y})`} className="sg-map-hotel">
           <circle r="14" />
           <path d="M-6 3V-2l6-5 6 5v5z" />
-          <text x="20" y="-12" className="sg-map-name">Saltgrass</text>
+          <text y="-32" textAnchor="middle" className="sg-map-name is-sea">Saltgrass</text>
         </g>
       </svg>
-      <p className="sg-map-tag" aria-live="polite"><strong>{a.time}</strong> by car to {a.name}</p>
     </div>
   );
 }

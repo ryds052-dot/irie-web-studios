@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { TYPE, UNITS, money, stayTotal, unitFree } from "./data";
-import { Icon, Modal, Plate } from "./parts";
+import { Icon, Modal, plural } from "./parts";
 
 function FloorPlan({ plan, name }) {
   return (
@@ -14,7 +14,7 @@ function FloorPlan({ plan, name }) {
           </g>
         );
       })}
-      <rect x="0" y="0" width="300" height="200" fill="none" stroke="#12302e" strokeWidth="3" />
+      <rect x="0" y="0" width="300" height="200" className="sg-fp-edge" />
     </svg>
   );
 }
@@ -32,11 +32,9 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
   return (
     <div className="sg-drawer-in">
       <div className="sg-drawer-head">
-        <p className="sg-eyebrow">{t.view}</p>
+        <h2 id="sg-drawer-t">{t.name}</h2>
         <button className="sg-drawer-x" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
       </div>
-      <h2 id="sg-drawer-t">{t.name}</h2>
-
       <div className="sg-gal">
         <div
           className="sg-gal-stage"
@@ -55,15 +53,15 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
             if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
           }}
         >
-          <Plate photo={t.gallery[shot]} className="sg-gal-main" key={shot} />
-          <button type="button" className="sg-gal-nav sg-gal-prev" onClick={() => step(-1)} aria-label="Previous photo">←</button>
-          <button type="button" className="sg-gal-nav sg-gal-next" onClick={() => step(1)} aria-label="Next photo">→</button>
-          <span className="sg-gal-count" aria-hidden="true">{shot + 1} / {n}</span>
+          <img src={t.gallery[shot].src} alt={t.gallery[shot].alt} className="sg-gal-main" key={shot} />
+          <button type="button" className="sg-gal-nav sg-gal-prev" onClick={() => step(-1)} aria-label="Previous photo"><Icon name="left" /></button>
+          <button type="button" className="sg-gal-nav sg-gal-next" onClick={() => step(1)} aria-label="Next photo"><Icon name="right" /></button>
+          <span className="sg-gal-count" aria-hidden="true">{shot + 1} of {n}</span>
         </div>
         <div className="sg-gal-thumbs" role="group" aria-label="Photos">
           {t.gallery.map((g, i) => (
             <button key={g.alt} aria-pressed={i === shot} aria-label={g.alt} onClick={() => setShot(i)}>
-              <Plate photo={g} caption={false} inline />
+              <img src={g.src} alt="" loading="lazy" />
             </button>
           ))}
         </div>
@@ -75,7 +73,7 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
         <div><dt>Bed</dt><dd>{t.bed}</dd></div>
         <div><dt>Sleeps</dt><dd>{t.sleeps}</dd></div>
         <div><dt>Size</dt><dd>{t.size}</dd></div>
-        <div><dt>From</dt><dd>{money(t.from)}/night</dd></div>
+        <div><dt>Looks onto</dt><dd>{t.view}</dd></div>
       </dl>
 
       <h3 className="sg-drawer-h">Floor plan</h3>
@@ -87,7 +85,7 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
       </ul>
 
       <h3 className="sg-drawer-h">Pick your room</h3>
-      <p className="sg-drawer-sub">{money(total)} for {nights} {Number(nights) === 1 ? "night" : "nights"} from your arrival date.{tooSmall ? ` Sleeps ${t.sleeps}, fewer than your ${guests} guests.` : ""}</p>
+      <p className="sg-drawer-sub">{money(total)} for your {plural(nights, "night")}.{tooSmall ? ` Sleeps ${t.sleeps}, fewer than your ${guests} guests.` : ""}</p>
       <ul className="sg-drawer-units">
         {units.map((u) => {
           const free = unitFree(u.id, arrive, nights);
@@ -96,7 +94,7 @@ function Body({ typeKey, arrive, nights, guests, selected, onPickUnit, onClose }
               <button disabled={!free || tooSmall} aria-pressed={u.id === selected} onClick={() => onPickUnit(u.id)}>
                 <strong>Room {u.id}</strong>
                 <span>{u.floor === "ground" ? "Ground" : "Upper"} floor</span>
-                <em>{free ? (u.id === selected ? "Chosen" : "Free") : "Booked"}</em>
+                <em>{free ? (u.id === selected ? "Your pick" : "Free") : "Booked"}</em>
               </button>
             </li>
           );

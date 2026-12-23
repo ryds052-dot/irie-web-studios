@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SITE = "https://iriewebstudios.com";
-let base = fs.readFileSync("dist/index.html", "utf8");
+const bare = fs.readFileSync("dist/index.html", "utf8");
+let base = bare;
 
 // Preload the two latin font files the first paint needs (hashed names from the build).
 const fonts = fs.readdirSync("dist/assets").filter((f) => /^geist(-mono)?-latin-wght-normal-.*\.woff2$/.test(f));
@@ -62,10 +63,17 @@ const head = (o) => {
   return ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join("");
 };
 
+// The hotel demo has its own look: preload its fonts and hero, not the studio's.
+const demoFonts = fs.readdirSync("dist/assets").filter((f) => /^(marcellus-latin-400-normal|instrument-sans-latin-wght-normal)-.*\.woff2$/.test(f));
+const demoPreload = [
+  ...demoFonts.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`),
+  '<link rel="preload" as="image" imagesrcset="/demo/saltgrass/hero-dusk-1600.webp 1600w, /demo/saltgrass/hero-dusk-2560.webp 2560w" imagesizes="max(100vw, 179svh)" fetchpriority="high" />',
+].join("");
+
 let count = 0;
 for (const o of pages) {
   const url = SITE + o.p;
-    let html = base
+    let html = (o.demo ? bare.replace("</title>", "</title>" + demoPreload) : base)
     .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(o.t)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (m, a, b) => a + esc(o.d) + b)
     .replace(/(<meta property="og:title" content=")[^"]*(")/, (m, a, b) => a + esc(o.t) + b)

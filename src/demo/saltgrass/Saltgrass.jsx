@@ -1,25 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import "@fontsource/marcellus/latin-400.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 import Seo from "../../components/Seo";
-import { CURRENCIES, GROUPS, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, setCurrency, stayTotal, todayIso, unitFree } from "./data";
-import { CountUp, Icon, Modal, Plate, RoomShow } from "./parts";
+import { COMMISSION, CURRENCIES, HOSTS, MENU, NAV, OCHI, PERKS, REVIEWS, ROOM_TYPES, STEPS, TYPE, UNITS, addDays, houseFull, money, niceDate, nightlyRate, setCurrency, stayNights, stayTotal, todayIso, unitFree } from "./data";
+import { Icon, Modal, calm, plural } from "./parts";
 import Calendar from "./Calendar";
-import PropertyPlan from "./PropertyPlan";
+import HeroScene from "./HeroScene";
+import HouseModel from "./HouseModel";
 import RoomDrawer from "./RoomDrawer";
 import OchiMap from "./OchiMap";
 import "./saltgrass.css";
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap";
-
 // first arrival about three weeks out where the default stay is easy to book:
-// the first room type has a free room and most of the house is open
+// the first room type has a free room, and enough of the house is open (and
+// enough booked) for the lit windows to mean something
 function defaultArrive() {
   let d = addDays(todayIso(), 21);
   for (let i = 0; i < 60; i++, d = addDays(d, 1)) {
     if (houseFull(d)) continue;
     const open = UNITS.filter((u) => unitFree(u.id, d, 4));
-    if (open.length >= 6 && open.some((u) => u.type === ROOM_TYPES[0].key)) return d;
+    if (open.length >= 6 && open.length <= 9 && open.some((u) => u.type === ROOM_TYPES[0].key)) return d;
   }
   return addDays(todayIso(), 21);
 }
@@ -28,22 +29,20 @@ const CUR_KEY = "saltgrass-currency";
 const savedCurrency = () => {
   try { return localStorage.getItem(CUR_KEY) || "USD"; } catch { return "USD"; }
 };
-
-const scrollTo = (id, block = "start") => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block });
+const DAY = { weekday: "short", day: "numeric", month: "short" };
+const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
 
 export default function Saltgrass() {
-  const root = useRef(null);
-  const slider = useRef(null);
-  const heroBook = useRef(null);
+  const hero = useRef(null);
   const [menu, setMenu] = useState(false);
-  const [tab, setTab] = useState(GROUPS[0].key);
+  const [solid, setSolid] = useState(false);
   const [rev, setRev] = useState(0);
   const [place, setPlace] = useState(0);
+  const [shown, setShown] = useState(0);
   const [cal, setCal] = useState(false);
   const [drawer, setDrawer] = useState(null);
   const [form, setForm] = useState(() => ({ arrive: defaultArrive(), nights: 4, guests: 2, type: ROOM_TYPES[0].key, unit: null }));
   const [sent, setSent] = useState(null);
-  const [showBar, setShowBar] = useState(false);
   const [cur, setCur] = useState(savedCurrency);
   const [active, setActive] = useState(null);
 
@@ -53,117 +52,85 @@ export default function Saltgrass() {
     setCur(code);
     try { localStorage.setItem(CUR_KEY, code); } catch { /* private mode */ }
   };
-
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
-  // own fonts, own page chrome: drop the Irie boot screen and dark body
+  // own page chrome: drop the Irie boot screen and dark body
   useEffect(() => {
     document.getElementById("boot")?.remove();
     document.documentElement.style.overflow = "";
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = FONTS;
-    document.head.appendChild(link);
-    const prevBg = document.body.style.background;
-    document.body.style.background = "#F4EEE4";
-    return () => { link.remove(); document.body.style.background = prevBg; };
+    const prev = document.body.style.background;
+    document.body.style.background = "#0b2420";
+    return () => { document.body.style.background = prev; };
   }, []);
 
-  // scroll reveals
+  // scroll turns the hero from dusk to night
   useEffect(() => {
-    const els = root.current.querySelectorAll("[data-rv], [data-clip]");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-      els.forEach((e) => e.classList.add("in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
-      { rootMargin: "0px 0px -8% 0px" }
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const el = hero.current;
+      if (!el) return;
+      const run = el.offsetHeight - window.innerHeight;
+      const k = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / Math.max(1, run * 0.85)));
+      el.style.setProperty("--n", run > 40 ? k.toFixed(3) : 0);
+      setSolid(el.getBoundingClientRect().bottom < 90);
+    };
+    const on = () => { raf ||= requestAnimationFrame(read); };
+    read();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, []);
 
   // header link for the section in view
   useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    NAV.forEach((n) => { const el = document.getElementById(n.id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, []);
-
-  // mobile booking bar appears once the hero booking form scrolls away
-  useEffect(() => {
-    const el = heroBook.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(el);
+    ["top", ...NAV.map((n) => n.id)].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, []);
 
   // menu: lock scroll, Escape closes
   useEffect(() => {
-    document.body.style.overflow = menu ? "hidden" : "";
+    if (!menu) return;
+    document.body.style.overflow = "hidden";
     const k = (e) => e.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", k);
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [menu]);
 
-  // a chosen room that becomes booked or too small for new dates is let go
-  useEffect(() => {
-    if (!form.unit) return;
-    const t = TYPE[UNITS.find((u) => u.id === form.unit).type];
-    if (!unitFree(form.unit, form.arrive, form.nights) || t.sleeps < Number(form.guests)) setForm((f) => ({ ...f, unit: null }));
-  }, [form.unit, form.arrive, form.nights, form.guests]);
+  // a chosen room that becomes booked or too small stays on screen and says so;
+  // only the booking bar lets it go
+  const unitOk = form.unit && unitFree(form.unit, form.arrive, form.nights) && TYPE[form.type].sleeps >= form.guests;
 
-  const go = (id) => (e) => { e.preventDefault(); setMenu(false); scrollTo(id); };
-  const toBooking = () => { scrollTo("book", "center"); };
-
+  const go = (id) => (e) => { e.preventDefault(); setMenu(false); requestAnimationFrame(() => scrollTo(id)); };
+  const openCal = () => { setMenu(false); setCal(true); };
   const closeCal = useCallback(() => setCal(false), []);
+  const saveDates = (d) => { set(d); setCal(false); };
+  const chooseUnit = (id) => set(id ? { unit: id, type: UNITS.find((u) => u.id === id).type } : { unit: null });
 
-  const slideTo = (i) => {
-    setPlace(i);
-    const el = slider.current;
-    const card = el?.children[i];
-    if (card) el.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft), behavior: "smooth" });
-  };
-  const slide = (dir) => slideTo((place + dir + OCHI.length) % OCHI.length);
-
-  const chooseUnit = (id) => {
-    if (!id) return set({ unit: null });
-    set({ unit: id, type: UNITS.find((u) => u.id === id).type });
-  };
-
+  const leave = addDays(form.arrive, form.nights);
   const room = TYPE[form.type];
   const total = stayTotal(room.from, form.arrive, form.nights);
-  const freeOfType = UNITS.filter((u) => u.type === form.type && unitFree(u.id, form.arrive, form.nights));
-  const soldOut = freeOfType.length === 0;
-  const tooSmall = room.sleeps < Number(form.guests);
-  const roomsInTab = ROOM_TYPES.filter((t) => t.group === tab);
+  const freeOf = (key) => UNITS.filter((u) => u.type === key && unitFree(u.id, form.arrive, form.nights)).length;
+  const free = freeOf(form.type);
+  const tooSmall = room.sleeps < form.guests;
 
   const request = (f) => {
     const t = TYPE[f.type];
-    const unit = f.unit ?? UNITS.find((u) => u.type === f.type && unitFree(u.id, f.arrive, f.nights))?.id;
-    setCal(false);
-    setSent({
-      ...f, unit, name: t.name,
-      nice: niceDate(f.arrive), out: niceDate(addDays(f.arrive, Number(f.nights))),
-      total: stayTotal(t.from, f.arrive, f.nights),
-    });
+    const unit = f.unit && unitFree(f.unit, f.arrive, f.nights) ? f.unit : UNITS.find((u) => u.type === f.type && unitFree(u.id, f.arrive, f.nights))?.id;
+    setSent({ ...f, unit, t, out: addDays(f.arrive, f.nights), total: stayTotal(t.from, f.arrive, f.nights) });
   };
-  const submit = (e) => { e.preventDefault(); request(form); };
   const bookUnit = (id) => {
     const f = { ...form, unit: id, type: UNITS.find((u) => u.id === id).type };
     setForm(f);
-    setDrawer(null);
     request(f);
   };
 
   return (
-    <div className="sg" ref={root}>
+    <div className="sg">
       <Seo
         title="Saltgrass House, Ocho Rios - Concept Hotel Site | Irie Web Studios"
         description="A concept build for a twelve-room boutique hotel on the sea wall in Ocho Rios, Jamaica. Designed and built by Irie Web Studios."
@@ -171,378 +138,221 @@ export default function Saltgrass() {
         noindex
       />
 
-      {/* concept ribbon */}
-      <div className="sg-ribbon">
-        <p><span className="sg-dot" aria-hidden="true" />Concept build. Saltgrass House is not a real hotel.</p>
-        <Link to="/work">Made by Irie Web Studios →</Link>
-      </div>
-
-      <div className="sg-progress" aria-hidden="true" />
-
-      {/* header */}
-      <header className="sg-head">
-        <a href="#top" onClick={go("top")} className="sg-mark" aria-label="Saltgrass House, back to top">
-          Saltgrass<span>House · Ocho Rios</span>
-        </a>
-        <nav className="sg-nav" aria-label="Sections">
-          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} aria-current={active === n.id ? "location" : undefined}>{n.label}</a>)}
-        </nav>
-        <label className="sg-cur">
-          <span className="sg-sr">Currency</span>
-          <select value={cur} onChange={(e) => pickCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
-          </select>
-        </label>
-        <a href="#book" onClick={(e) => { e.preventDefault(); toBooking(); }} className="sg-btn sg-btn-sm sg-head-cta">Check rates</a>
-        <button className="sg-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="sg-menu">
-          {menu ? "Close" : "Menu"}
-        </button>
+      <header className={"sg-head" + (solid || menu ? " is-solid" : "")}>
+        <p className="sg-ribbon">Concept by <Link to="/work">Irie Web Studios</Link>. Not a real hotel.</p>
+        <div className="sg-bar">
+          <a href="#top" onClick={go("top")} className="sg-mark" aria-label="Saltgrass House, back to top">Saltgrass House</a>
+          <nav className="sg-nav" aria-label="Sections">
+            {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} aria-current={active === n.id ? "location" : undefined}>{n.label}</a>)}
+          </nav>
+          <label className="sg-cur">
+            <span className="sg-sr">Currency</span>
+            <select value={cur} onChange={(e) => pickCurrency(e.target.value)}>
+              {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+            </select>
+          </label>
+          <button onClick={openCal} className="sg-btn sg-btn-sm sg-head-cta">Choose dates</button>
+          <button className="sg-burger" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="sg-menu">{menu ? "Close" : "Menu"}</button>
+        </div>
       </header>
 
       {menu && (
         <div id="sg-menu" className="sg-menu" role="dialog" aria-label="Menu">
-          {NAV.map((n, i) => (
-            <a key={n.id} href={`#${n.id}`} onClick={go(n.id)} style={{ animationDelay: `${i * 0.05}s` }}>
-              <small>0{i + 1}</small>{n.label}
-            </a>
-          ))}
-          <button onClick={() => { setMenu(false); setTimeout(toBooking, 50); }} className="sg-btn">Check rates</button>
+          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a>)}
+          <button onClick={openCal} className="sg-btn">Choose dates</button>
         </div>
       )}
 
-      <main id="top">
-        {/* hero */}
-        <section className="sg-hero">
-          <Plate id="hero" className="sg-hero-plate" caption={false} />
-          <div className="sg-hero-shade" aria-hidden="true" />
-          <div className="sg-hero-copy">
-            <p className="sg-eyebrow sg-light">Twelve rooms · St Ann, Jamaica</p>
-            <h1>
-              <span className="sg-line"><span>A small house</span></span>
-              <span className="sg-line"><span>on the <em>sea wall</em>,</span></span>
-              <span className="sg-line"><span>eight minutes from the falls.</span></span>
-            </h1>
-          </div>
+      <main>
+        {/* hero: dusk to night */}
+        <section id="top" className="sg-hero" ref={hero}>
+          <div className="sg-hero-pin">
+            <HeroScene wrap={hero} />
+            <div className="sg-hero-shade" aria-hidden="true" />
+            <div className="sg-hero-copy">
+              <h1>Twelve rooms on the sea wall</h1>
+              <p className="sg-hero-sub">A family house in Ocho Rios since 1962. Eight minutes from Dunn’s River, forty metres from the reef.</p>
+              <p className="sg-hero-night" aria-hidden="true">After dark, the lit windows are the free ones.</p>
+            </div>
 
-          <div className="sg-book-wrap" ref={heroBook}>
-            {cal && (
-              <Calendar
-                arrive={form.arrive}
-                nights={form.nights}
-                onPick={(d) => { set({ arrive: d }); setCal(false); }}
-                onClose={closeCal}
-              />
-            )}
-            <form id="book" className="sg-book" onSubmit={submit} aria-label="Check rates">
-              <div className="sg-book-f sg-book-arrive">
-                <span id="sg-arrive-l">Arrive</span>
-                <button type="button" data-cal-toggle aria-expanded={cal} aria-labelledby="sg-arrive-l sg-arrive-v" onClick={() => setCal(!cal)}>
-                  <span id="sg-arrive-v">{niceDate(form.arrive, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
-                  <Icon name="cal" size={18} />
-                </button>
-              </div>
-              <label className="sg-book-f">
-                <span>Nights</span>
-                <select value={form.nights} onChange={(e) => set({ nights: Number(e.target.value) })}>
-                  {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-              <label className="sg-book-f">
+            <form className="sg-book" onSubmit={(e) => { e.preventDefault(); request(form); }} aria-label="Book a stay">
+              <button type="button" className="sg-f sg-f-dates" onClick={openCal} aria-haspopup="dialog">
+                <span>Dates</span>
+                <b>{niceDate(form.arrive, DAY)} to {niceDate(leave, DAY)}</b>
+              </button>
+              <label className="sg-f sg-f-guests">
                 <span>Guests</span>
                 <select value={form.guests} onChange={(e) => set({ guests: Number(e.target.value) })}>
                   {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
-              <label className="sg-book-f sg-book-room">
-                <span>Room{form.unit ? ` · No. ${form.unit}` : ""}</span>
+              <label className="sg-f sg-f-room">
+                <span>{unitOk ? `Room ${form.unit}` : "Room"}</span>
                 <select value={form.type} onChange={(e) => set({ type: e.target.value, unit: null })}>
-                  {ROOM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.name}, from {money(t.from)}</option>)}
+                  {ROOM_TYPES.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
                 </select>
               </label>
-              <div className="sg-book-go">
-                <p aria-live="polite">
-                  <span>{soldOut ? "Fully booked" : tooSmall ? `Sleeps ${room.sleeps} max` : `${form.nights} ${form.nights === 1 ? "night" : "nights"}, total`}</span>
-                  <strong className={soldOut || tooSmall ? "is-off" : ""}>{money(total)}</strong>
-                </p>
-                <button type="submit" className="sg-btn" disabled={soldOut || tooSmall}>Check rates</button>
+              <div className="sg-f sg-f-total" aria-live="polite">
+                <span>{plural(form.nights, "night")}</span>
+                <b>{!free ? "Fully booked" : tooSmall ? `Sleeps ${room.sleeps}` : money(total)}</b>
               </div>
+              <button type="submit" className="sg-btn" disabled={!free || tooSmall}>Request to book</button>
             </form>
-            <p className="sg-book-hint">
-              {soldOut
-                ? <>No {room.name} is free for those nights. <button className="sg-link sg-link-light" onClick={() => scrollTo("plan")}>See what is free on the plan →</button></>
-                : <>{freeOfType.length} {room.name}{freeOfType.length === 1 ? " is" : "s are"} free. <button className="sg-link sg-link-light" onClick={() => scrollTo("plan")}>Pick your exact room on the plan →</button></>}
-            </p>
           </div>
         </section>
 
-        {/* intro */}
-        <section className="sg-sec sg-intro">
-          <div className="sg-wrap sg-intro-grid">
-            <div data-rv>
-              <p className="sg-eyebrow">The house</p>
-              <h2 className="sg-h2">Built in 1962 as a family house. Since then it has grown by eight rooms and one very long breakfast table.</h2>
-            </div>
-            <div className="sg-intro-side" data-rv>
-              <p className="sg-lede">
-                Saltgrass sits right on the water on the east side of Ocho Rios. Town is close enough to walk to for dinner. It's far enough away that at night all you hear is the reef.
-              </p>
-              <dl className="sg-facts">
-                <div><dt><CountUp to={12} /></dt><dd>Rooms & suites</dd></div>
-                <div><dt><CountUp to={40} suffix=" m" /></dt><dd>To the reef</dd></div>
-                <div><dt><CountUp to={90} suffix=" min" /></dt><dd>From MBJ airport</dd></div>
-              </dl>
-            </div>
-          </div>
+        {/* the house, in 3D */}
+        <section id="house" className="sg-house" aria-label="Pick your window">
+          <HouseModel
+            arrive={form.arrive} leave={leave} nights={form.nights} guests={form.guests} selected={form.unit}
+            onSelect={chooseUnit} onOpenType={setDrawer} onBook={bookUnit} onDates={openCal}
+          />
         </section>
 
         {/* rooms */}
-        <section id="rooms" className="sg-sec sg-rooms">
-          <div className="sg-wrap">
-            <div className="sg-sec-head" data-rv>
-              <div>
-                <p className="sg-eyebrow">Rooms & suites</p>
-                <h2 className="sg-h2">Pick your side of the house.</h2>
-              </div>
-              <div className="sg-tabs" role="tablist" aria-label="Room types">
-                {GROUPS.map((g) => (
-                  <button key={g.key} role="tab" id={`tab-${g.key}`} aria-selected={tab === g.key} aria-controls="sg-room-panel" onClick={() => setTab(g.key)}>
-                    {g.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div id="sg-room-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="sg-room-grid" key={tab}>
-              {roomsInTab.map((r) => {
-                const free = UNITS.filter((u) => u.type === r.key && unitFree(u.id, form.arrive, form.nights)).length;
-                const count = UNITS.filter((u) => u.type === r.key).length;
+        <section id="rooms" className="sg-rooms">
+          <div className="sg-rooms-photo" aria-hidden="true">
+            {ROOM_TYPES.map((t, i) => <img key={t.key} src={t.gallery[0].src} alt="" loading="lazy" className={i === shown ? "is-on" : ""} />)}
+          </div>
+          <div className="sg-rooms-list">
+            <h2 className="sg-h2">Six kinds of room, each with its own side of the house</h2>
+            <ul>
+              {ROOM_TYPES.map((t, i) => {
+                const n = freeOf(t.key);
                 return (
-                  <article key={r.key} className="sg-room">
-                    <div className="sg-room-open" data-clip>
-                      <RoomShow gallery={r.gallery} className="sg-room-plate" />
-                      <button className="sg-room-peek" onClick={() => setDrawer(r.key)} aria-label={`${r.name}: photos and floor plan`}>Photos + floor plan</button>
-                    </div>
-                    <div className="sg-room-body">
-                      <div className="sg-room-top">
-                        <h3>{r.name}</h3>
-                        <p className="sg-rate"><span>from</span>{money(r.from)}<span>/night</span></p>
-                      </div>
-                      <p className="sg-room-meta">Sleeps {r.sleeps} · {r.size} · <span className={free ? "is-free" : "is-booked"}>{free} of {count} free for your dates</span></p>
-                      <p className="sg-room-note">{r.note}</p>
-                      <div className="sg-room-actions">
-                        <button className="sg-link" onClick={() => setDrawer(r.key)}>View room →</button>
-                        <button className="sg-link" onClick={() => { set({ type: r.key, unit: null }); toBooking(); }}>Check dates →</button>
-                      </div>
-                    </div>
-                  </article>
+                  <li key={t.key} className={i === shown ? "is-on" : ""} onPointerEnter={(e) => e.pointerType === "mouse" && setShown(i)}>
+                    <button onClick={() => setDrawer(t.key)} onFocus={() => setShown(i)}>
+                      <img src={t.gallery[0].src} alt={t.gallery[0].alt} loading="lazy" />
+                      <span className="sg-room-name">{t.name}</span>
+                      <span className="sg-room-price">{money(t.from)} a night</span>
+                      <span className="sg-room-note">{t.note}</span>
+                      <span className={"sg-room-free" + (n ? "" : " is-none")}>{n ? `${n} free on your dates` : "Booked on your dates"}</span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-          </div>
-        </section>
-
-        {/* property plan */}
-        <section id="plan" className="sg-sec sg-plan-sec">
-          <div className="sg-wrap">
-            <div className="sg-sec-head" data-rv>
-              <div>
-                <p className="sg-eyebrow">Property plan</p>
-                <h2 className="sg-h2">Choose your exact room, not just a category.</h2>
-              </div>
-              <p className="sg-lede sg-plan-lede">Every room on the plan shows whether it is free for your dates. Switch floors, filter by type, and tap a room to see its price.</p>
-            </div>
-            <PropertyPlan
-              arrive={form.arrive}
-              nights={form.nights}
-              guests={form.guests}
-              selected={form.unit}
-              onSelect={chooseUnit}
-              onOpenType={setDrawer}
-              onBook={bookUnit}
-              onChangeDates={() => { toBooking(); setTimeout(() => setCal(true), 450); }}
-            />
-          </div>
-        </section>
-
-        {/* around ochi */}
-        <section id="ochi" className="sg-sec sg-ochi">
-          <div className="sg-wrap">
-            <div className="sg-sec-head" data-rv>
-              <div>
-                <p className="sg-eyebrow sg-light">Around Ochi</p>
-                <h2 className="sg-h2">The best of St Ann, all within twenty minutes.</h2>
-              </div>
-              <div className="sg-arrows">
-                <button onClick={() => slide(-1)} aria-label="Previous place">←</button>
-                <button onClick={() => slide(1)} aria-label="Next place">→</button>
-              </div>
-            </div>
-            <OchiMap active={place} onPick={slideTo} />
-          </div>
-          <ol className="sg-ochi-track" ref={slider} tabIndex={0} aria-label="Places near the hotel">
-            {OCHI.map((o, i) => (
-              <li key={o.name} className={"sg-ochi-card" + (i === place ? " is-on" : "")}>
-                <button className="sg-ochi-hit" onClick={() => setPlace(i)} aria-pressed={i === place}>
-                  <span className="sg-ochi-top">
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                    <span>{o.kind}</span>
-                  </span>
-                  <span className="sg-ochi-name">{o.name}</span>
-                  <span className="sg-ochi-line">{o.line}</span>
-                  <span className="sg-ochi-time"><strong>{o.time}</strong> by car · Kemar can drive you</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* perks */}
-        <section className="sg-sec sg-perks">
-          <div className="sg-wrap">
-            <div className="sg-sec-head" data-rv>
-              <div>
-                <p className="sg-eyebrow">Included</p>
-                <h2 className="sg-h2">Every booking comes with these.</h2>
-              </div>
-            </div>
-            <ul className="sg-perk-grid">
-              {PERKS.map((p) => (
-                <li key={p.t} data-rv>
-                  <span className="sg-perk-i"><Icon name={p.icon} /></span>
-                  <h3>{p.t}</h3>
-                  <p>{p.d}</p>
-                </li>
-              ))}
             </ul>
           </div>
         </section>
 
-        {/* dining */}
-        <section id="dining" className="sg-sec sg-dining">
-          <div className="sg-wrap sg-dining-grid">
-            <div className="sg-dining-media" data-clip><Plate id="dining" className="sg-dining-plate" /></div>
-            <div data-rv>
-              <p className="sg-eyebrow">The Sea Wall Kitchen</p>
-              <h2 className="sg-h2">Dinner at eight. Whatever came in on the boats that morning.</h2>
-              <p className="sg-lede">
-                Delroy cooks a short menu, and it changes with the catch. Guests eat first, and the six tables left over go to whoever messages soonest.
-              </p>
-              <ul className="sg-menu-list">
-                {MENU.map(([dish, side]) => <li key={dish}><span>{dish}</span><em>{side}</em></li>)}
+        {/* kitchen */}
+        <section id="kitchen" className="sg-kitchen">
+          <img src="/demo/saltgrass/sea-wall-dinner.webp" alt="Lantern-lit tables along the sea wall, escovitch fish on the nearest" loading="lazy" />
+          <div className="sg-kitchen-in">
+            <h2 className="sg-h2">Dinner is whatever came in on the boats</h2>
+            <p>Delroy cooks a short menu at eight, and it changes with the catch. Guests eat first. The six tables left over go to whoever messages soonest.</p>
+            <ul>
+              {MENU.map(([dish, side]) => <li key={dish}><strong>{dish}</strong><span>{side}</span></li>)}
+            </ul>
+          </div>
+        </section>
+
+        {/* around ochi */}
+        <section id="ochi" className="sg-ochi">
+          <div className="sg-wrap">
+            <h2 className="sg-h2">Out the gate and in the water in minutes</h2>
+            <div className="sg-ochi-grid">
+              <OchiMap active={place} onPick={setPlace} />
+              <ul className="sg-places">
+                {OCHI.map((o, i) => (
+                  <li key={o.name}>
+                    <button onClick={() => setPlace(i)} aria-expanded={i === place}>
+                      <span>{o.name}</span><b>{o.time}</b>
+                    </button>
+                    <div className="sg-place-more" inert={i !== place}><p>{o.line} Kemar can drive you.</p></div>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </section>
 
-        {/* reviews */}
-        <section className="sg-sec sg-reviews" aria-roledescription="carousel" aria-label="Guest reviews">
+        {/* a word from guests */}
+        <section className="sg-word" aria-label="Sample guest reviews">
           <div className="sg-wrap">
-            <p className="sg-eyebrow">Guests say <span className="sg-note">(sample reviews)</span></p>
-            <figure className="sg-quote" key={rev} aria-live="polite">
-              <blockquote>“{REVIEWS[rev].q}”</blockquote>
-              <figcaption>{REVIEWS[rev].who} · {REVIEWS[rev].from}</figcaption>
-            </figure>
-            <div className="sg-quote-nav">
-              <button onClick={() => setRev((rev - 1 + REVIEWS.length) % REVIEWS.length)} aria-label="Previous review">←</button>
-              <div className="sg-dots">
-                {REVIEWS.map((r, i) => <button key={r.who} onClick={() => setRev(i)} aria-label={`Review ${i + 1}`} aria-current={i === rev} />)}
-              </div>
-              <button onClick={() => setRev((rev + 1) % REVIEWS.length)} aria-label="Next review">→</button>
-            </div>
-          </div>
-        </section>
-
-        {/* how to book */}
-        <section id="stay" className="sg-sec sg-steps">
-          <div className="sg-wrap">
-            <div className="sg-sec-head" data-rv>
-              <div>
-                <p className="sg-eyebrow">How to book</p>
-                <h2 className="sg-h2">Three steps. No booking engine.</h2>
-              </div>
-            </div>
-            <ol className="sg-step-grid">
-              {STEPS.map(([t, d], i) => (
-                <li key={t} data-rv>
-                  <span className="sg-step-n">{i + 1}</span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </li>
+            <blockquote key={rev} aria-live="polite">{REVIEWS[rev].q}</blockquote>
+            <div className="sg-word-by">
+              {REVIEWS.map((r, i) => (
+                <button key={r.who} onClick={() => setRev(i)} aria-pressed={i === rev}>{r.who}<span>{r.from}</span></button>
               ))}
-            </ol>
-            <div className="sg-hosts" data-rv>
-              <p className="sg-eyebrow">Who answers</p>
-              <ul>
-                {HOSTS.map((h) => <li key={h.n}><span className="sg-mono" aria-hidden="true">{h.i}</span><strong>{h.n}</strong><em>{h.r}</em></li>)}
-              </ul>
+            </div>
+            <p className="sg-word-note">Sample reviews, written for this concept.</p>
+          </div>
+        </section>
+
+        {/* your stay */}
+        <section id="stay" className="sg-stay">
+          <div className="sg-wrap">
+            <h2 className="sg-h2">Book with the people who will meet you at the gate</h2>
+            <div className="sg-stay-grid">
+              <ol className="sg-steps">
+                {STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}
+              </ol>
+              <div className="sg-perks">
+                <h3>With every room</h3>
+                <dl>{PERKS.map((p) => <div key={p.t}><dt>{p.t}</dt><dd>{p.d}</dd></div>)}</dl>
+                <p>Who answers: {HOSTS.map((h) => `${h.n} (${h.r.toLowerCase()})`).join(", ")}.</p>
+              </div>
             </div>
           </div>
         </section>
 
         {/* closing */}
         <section className="sg-close">
-          <Plate id="intro" className="sg-close-plate" caption={false} />
-          <div className="sg-close-copy" data-rv>
-            <h2>Come for the falls. <em>Stay for the sea wall.</em></h2>
-            <button onClick={toBooking} className="sg-btn sg-btn-light">Check rates</button>
+          <img src="/demo/saltgrass/house-night.webp" alt="The house at night with its windows lit" loading="lazy" />
+          <div>
+            <h2>We’ll leave a light on</h2>
+            <button onClick={openCal} className="sg-btn">Choose dates</button>
           </div>
         </section>
       </main>
 
       <footer className="sg-foot">
-        <div className="sg-wrap sg-foot-grid">
-          <div>
-            <p className="sg-mark sg-mark-foot">Saltgrass<span>House · Ocho Rios</span></p>
-            <p className="sg-foot-small">Ocho Rios, St Ann, Jamaica</p>
-          </div>
-          <ul>
-            {NAV.map((n) => <li key={n.id}><a href={`#${n.id}`} onClick={go(n.id)}>{n.label}</a></li>)}
-          </ul>
-          <div className="sg-foot-irie">
-            <p>This is a concept site. Saltgrass House, its rooms, prices, bookings, staff and reviews are all made up to show what a hotel site can do.</p>
-            <Link to="/contact" className="sg-link sg-link-light">Want one for your property? Talk to Irie →</Link>
-          </div>
+        <div className="sg-wrap">
+          <p>This is a concept site. Saltgrass House, its rooms, prices, bookings, staff and reviews are all made up to show what a hotel site can do.</p>
+          <Link to="/contact" className="sg-btn sg-btn-line">Get one for your property</Link>
         </div>
       </footer>
 
-      {/* mobile booking bar */}
-      <div className={"sg-mbar" + (showBar && !menu ? " is-on" : "")} aria-hidden={!showBar}>
-        <p><span>{form.unit ? `Room ${form.unit}` : room.name} · {form.nights}n</span><strong>{money(total)}</strong></p>
-        <button className="sg-btn sg-btn-sm" tabIndex={showBar ? 0 : -1} onClick={toBooking}>Check rates</button>
-      </div>
+      <Calendar open={cal} arrive={form.arrive} nights={form.nights} onSave={saveDates} onClose={closeCal} />
 
       <RoomDrawer
         typeKey={drawer}
         onClose={() => setDrawer(null)}
-        arrive={form.arrive}
-        nights={form.nights}
-        guests={form.guests}
-        selected={form.unit}
-        onPickUnit={(id) => { chooseUnit(id); setDrawer(null); setTimeout(() => scrollTo("plan"), 60); }}
+        arrive={form.arrive} nights={form.nights} guests={form.guests} selected={form.unit}
+        onPickUnit={(id) => { chooseUnit(id); setDrawer(null); setTimeout(() => scrollTo("house"), 60); }}
       />
 
       <Modal open={Boolean(sent)} onClose={() => setSent(null)} className="sg-dialog" labelledBy="sg-dlg-t">
-        {sent && (
-          <div className="sg-dlg-in">
-            <p className="sg-eyebrow">Request ready</p>
-            <h2 id="sg-dlg-t">{sent.name}{sent.unit ? `, room ${sent.unit}` : ""}</h2>
-            <dl className="sg-dlg-list">
-              <div><dt>Arrive</dt><dd>{sent.nice}</dd></div>
-              <div><dt>Leave</dt><dd>{sent.out}</dd></div>
-              <div><dt>Guests</dt><dd>{sent.guests}</dd></div>
-              <div><dt>Total</dt><dd>{money(sent.total)}</dd></div>
-            </dl>
-            <div className="sg-dlg-msg" aria-label="Message preview">
-              <p>Hi Saltgrass, I'd like the {sent.name}{sent.unit ? ` (room ${sent.unit})` : ""} from {sent.nice} to {sent.out}, for {sent.guests} {Number(sent.guests) === 1 ? "guest" : "guests"}. Quoted {money(sent.total)}.</p>
-            </div>
-            <p className="sg-dlg-note">On a live site, this message would land in the hotel's WhatsApp, ready to confirm. This is a concept build, so nothing has been sent.</p>
-            <div className="sg-dlg-actions">
-              <Link to="/contact" className="sg-btn">Get this for your hotel</Link>
-              <button className="sg-link" onClick={() => setSent(null)}>Back to the demo</button>
-            </div>
-          </div>
-        )}
+        {sent && <Request sent={sent} onClose={() => setSent(null)} />}
       </Modal>
+    </div>
+  );
+}
+
+function Request({ sent, onClose }) {
+  const { t, unit, arrive, out, nights, guests, total } = sent;
+  const cut = total * COMMISSION;
+  return (
+    <div className="sg-req">
+      <img src={t.gallery[0].src} alt="" />
+      <div className="sg-req-in">
+        <button className="sg-x" onClick={onClose} aria-label="Close request"><Icon name="close" /></button>
+        <h2 id="sg-dlg-t">Room {unit} is yours to ask for</h2>
+        <p>{t.name}, {niceDate(arrive, DAY)} to {niceDate(out, DAY)}, {plural(guests, "guest")}</p>
+        <ul className="sg-req-nights" aria-label="Price per night">
+          {stayNights(arrive, nights).map((d) => <li key={d}><span>{niceDate(d, DAY)}</span><b>{money(nightlyRate(t.from, d))}</b></li>)}
+          <li className="is-total"><span>Total</span><b>{money(total)}</b></li>
+        </ul>
+        <div className="sg-chat" aria-label="WhatsApp message preview">
+          <p>Hi Saltgrass, I’d like room {unit} ({t.name}) from {niceDate(arrive, DAY)} to {niceDate(out, DAY)} for {plural(guests, "guest")}. Quoted {money(total)}.</p>
+        </div>
+        <p className="sg-req-note">On a live site this lands in the hotel’s WhatsApp. This is a concept, so nothing was sent. Through a booking site charging {COMMISSION * 100}%, the house would hand over {money(cut)} of this stay.</p>
+        <div className="sg-req-go">
+          <Link to="/contact" className="sg-btn">Get this for your hotel</Link>
+          <button className="sg-link" onClick={onClose}>Back to the demo</button>
+        </div>
+      </div>
     </div>
   );
 }
