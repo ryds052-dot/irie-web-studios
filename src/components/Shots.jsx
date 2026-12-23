@@ -15,7 +15,9 @@ function useFilm(enabled) {
     const el = video.current;
     if (!enabled || !el) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) wanted.current = false;
-    const seen = new IntersectionObserver(([entry]) => {
+    const seen = new IntersectionObserver((entries) => {
+      // a fast scroll can queue several entries; only the newest is true now
+      const entry = entries.at(-1);
       if (!entry.isIntersecting) el.pause();
       else if (wanted.current) el.play().catch(() => {});
     }, { threshold: 0.35 });
