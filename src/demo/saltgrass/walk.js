@@ -207,7 +207,7 @@ export function createWalk(canvas, scenes, { small, first }) {
     }
     const through = i < last && store[i + 1].state === 2 && walk > 0;
     if (through) draw(i + 1, 0, 0, 1, 1, now);
-    draw(i, k, through ? ease(ramp(walk, 0.02, 0.3)) : 0, 1 - ease(ramp(walk, 0.76, 0.94)), 1, now);
+    draw(i, k, through ? ease(ramp(walk, 0.02, 0.3)) : 0, through ? 1 - ease(ramp(walk, 0.76, 0.94)) : 1, 1, now);
   };
   const loop = (now) => {
     if (dead || !seen) return;
