@@ -639,11 +639,22 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
 .shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.16); }
 .shot-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; color: var(--mute); }
 @media (max-width: 559px) { .shot { border-radius: 8px; } .shot-bar { height: 26px; padding: 0 10px; } .shot-bar i { width: 7px; height: 7px; } .shot-bar span { font-size: 12px; } }
+.shot-toggle { position: absolute; right: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; z-index: 1; }
+.shot-toggle:focus-visible { outline-offset: -8px; }
+.shot-toggle b { width: 0; height: 0; border-block: 6px solid transparent; border-left: 10px solid var(--fg-2); }
+.shot-toggle b.is-playing { width: 10px; height: 12px; border: 0; border-inline: 3px solid var(--fg-2); }
+.shot-toggle:hover b { border-left-color: #fff; border-right-color: #fff; }
+.shot-toggle:hover b:not(.is-playing) { border-right-color: transparent; }
+.shot-view { position: relative; }
+.shot-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+.shot-view video.is-on { opacity: 1; }
 .shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 .shot-phone { overflow: hidden; border-radius: 26px; border: 6px solid #1d1d21; background: #1d1d21; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 30px 60px -20px rgba(0,0,0,.85); }
 .shot-phone img { width: 100%; height: auto; border-radius: 20px; }
 
 .stage { position: relative; }
+/* light from the build itself: its own colour, cast on the page behind the frame */
+.stage .shot { box-shadow: 0 0 0 1px var(--hair-2), 0 20px 150px -30px var(--tone, transparent); }
 .stage .shot-phone { position: absolute; right: clamp(10px, 3vw, 40px); bottom: -32px; width: clamp(92px, 19%, 214px); }
 @media (max-width: 767px) { .stage .shot-phone { border-width: 4px; border-radius: 18px; } .stage .shot-phone img { border-radius: 14px; } }
 
@@ -675,14 +686,17 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
 
 .systems { display: grid; gap: 72px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 900px) { .systems { gap: 112px; } }
-.system { display: grid; gap: 24px; align-items: center; }
+.system { position: relative; isolation: isolate; display: grid; gap: 24px; align-items: center; }
+/* the whole row opens the case study; the pause button sits above that link */
+.system-go::after { content: ""; position: absolute; inset: 0; }
+.system .shot-toggle { z-index: 2; }
 @media (min-width: 900px) {
   .system { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 56px; }
   .systems > li:nth-child(even) .system { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  .systems > li:nth-child(even) .shot { order: 2; }
+  .systems > li:nth-child(even) .stage { order: 2; }
 }
-.system .shot { transition: box-shadow .25s var(--ease), transform .4s var(--ease); }
-.system:hover .shot { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--hair-gold), 0 48px 90px -40px #000; }
+.system .shot { transition: box-shadow .25s var(--ease); }
+.system:hover .shot { box-shadow: 0 0 0 1px var(--hair-gold), 0 20px 170px -20px var(--tone, transparent); }
 .system-name { margin: 12px 0 10px; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; }
 .system .body { font-size: 17px; }
 .system-go { display: inline-block; margin-top: 22px; padding-bottom: 3px; border-bottom: 1px solid var(--hair-gold); font-size: 15px; color: var(--fg-2); }

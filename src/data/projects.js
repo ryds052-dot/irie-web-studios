@@ -1,9 +1,10 @@
 export const PROJECTS = [
   {
     slug: "earth-family-farms",
+    tone: "#4f7a4a",
     shots: {
       desktop: "Earth Family Farms home page: a forested ridge above the sea with the headline A hundred acres above Ocho Rios.",
-      detail: "The land drawing: sixteen numbered places with a card for the one you pick.",
+      detail: "The land drawing lit by the sun, with controls for the month and the time of day.",
       phone: "Earth Family Farms on a phone.",
     },
     index: "01",
@@ -35,9 +36,10 @@ export const PROJECTS = [
   },
   {
     slug: "trini-yaad",
+    tone: "#8f1a1a",
     shots: {
       desktop: "Trini-Yaad home page: Hot doubles. Heavy bass. beside a plate of doubles.",
-      detail: "The Trini-Yaad menu board, with doubles ready to add to the tray.",
+      detail: "A painted sound system beside four pepper levels, from none to heavy.",
       phone: "Trini-Yaad on a phone.",
     },
     index: "02",
@@ -60,6 +62,7 @@ export const PROJECTS = [
   },
   {
     slug: "saltgrass-house",
+    tone: "#c25a3c",
     shots: {
       desktop: "Saltgrass House home page: a white sea wall house at dusk with a booking bar showing the price.",
       detail: "Saltgrass House rooms grouped by side of the house, with nightly prices.",

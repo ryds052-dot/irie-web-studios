@@ -37,8 +37,8 @@ export default function CaseStudy() {
             </a>
           </div>
 
-          <div className="stage mt-12 md:mt-16">
-            <ScreenShot project={p} eager />
+          <div className="stage mt-12 md:mt-16" style={{ "--tone": p.tone }}>
+            <ScreenShot key={p.slug} project={p} film eager />
           </div>
 
           <dl className="case-figures">
