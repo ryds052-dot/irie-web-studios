@@ -652,9 +652,13 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
 .shot-phone { overflow: hidden; border-radius: 26px; border: 6px solid #1d1d21; background: #1d1d21; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 30px 60px -20px rgba(0,0,0,.85); }
 .shot-phone img { width: 100%; height: auto; border-radius: 20px; }
 
-.stage { position: relative; }
-/* light from the build itself: its own colour, cast on the page behind the frame */
-.stage .shot { box-shadow: 0 0 0 1px var(--hair-2), 0 20px 150px -30px var(--tone, transparent); }
+/* light from the build itself: its own colour, cast on the page behind the frame. A gradient, not a
+   large blurred shadow, because big shadows show seams where the browser tiles the page. */
+.stage { position: relative; isolation: isolate; }
+.stage::before {
+  content: ""; position: absolute; z-index: -1; inset: -20% -14%; opacity: .6; pointer-events: none;
+  background: radial-gradient(closest-side, var(--tone, transparent) 62%, color-mix(in srgb, var(--tone, transparent) 32%, transparent) 80%, color-mix(in srgb, var(--tone, transparent) 9%, transparent) 91%, transparent);
+}
 .stage .shot-phone { position: absolute; right: clamp(10px, 3vw, 40px); bottom: -32px; width: clamp(92px, 19%, 214px); }
 @media (max-width: 767px) { .stage .shot-phone { border-width: 4px; border-radius: 18px; } .stage .shot-phone img { border-radius: 14px; } }
 
@@ -688,6 +692,7 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
 @media (min-width: 900px) { .systems { gap: 112px; } }
 .system { position: relative; isolation: isolate; display: grid; gap: 24px; align-items: center; }
 /* the whole row opens the case study; the pause button sits above that link */
+.system .stage { isolation: auto; }
 .system-go::after { content: ""; position: absolute; inset: 0; }
 .system .shot-toggle { z-index: 2; }
 @media (min-width: 900px) {
@@ -696,7 +701,7 @@ textarea.field { min-height: 160px; resize: vertical; line-height: 1.55; }
   .systems > li:nth-child(even) .stage { order: 2; }
 }
 .system .shot { transition: box-shadow .25s var(--ease); }
-.system:hover .shot { box-shadow: 0 0 0 1px var(--hair-gold), 0 20px 170px -20px var(--tone, transparent); }
+.system:hover .shot { box-shadow: 0 0 0 1px var(--hair-gold), 0 48px 90px -40px #000; }
 .system-name { margin: 12px 0 10px; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; }
 .system .body { font-size: 17px; }
 .system-go { display: inline-block; margin-top: 22px; padding-bottom: 3px; border-bottom: 1px solid var(--hair-gold); font-size: 15px; color: var(--fg-2); }
