@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { PageBand } from "../components/Page";
 import { PROJECT_TYPES } from "../data/firm";
-import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, LOCATION } from "../lib/site";
+import { EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY, LOCATION } from "../lib/site";
 
 const ENDPOINT = "https://formspree.io/f/mljbrlzr";
 const DRAFT_KEY = "irie:inquiry-draft";
@@ -289,9 +289,6 @@ export default function Contact() {
               <div className="direct mt-5">
                 <a href={`mailto:${EMAIL}?subject=${encodeURIComponent("Project inquiry")}`}>
                   <span className="k">Email</span><span className="v">{EMAIL}</span>
-                </a>
-                <a href={`tel:${PHONE}`}>
-                  <span className="k">Phone</span><span className="v">{PHONE_DISPLAY}</span>
                 </a>
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
                   <span className="k">WhatsApp</span><span className="v">{WHATSAPP_DISPLAY}</span>
