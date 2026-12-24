@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { NAV } from "../data/firm";
-import { EMAIL, PHONE, PHONE_DISPLAY, WHATSAPP_URL, WHATSAPP_DISPLAY, INSTAGRAM_URL } from "../lib/site";
+import { EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY, INSTAGRAM_URL } from "../lib/site";
 
 const MAIL = `mailto:${EMAIL}?subject=${encodeURIComponent("Project inquiry")}`;
 
@@ -114,10 +114,9 @@ export default function Layout({ children }) {
             <Link to="/contact" className="btn btn-primary btn-full">Start a Project</Link>
             <div className="mnav-direct">
               <a href={MAIL}>{EMAIL}</a>
-              <a href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a>
             </div>
             <div className="mnav-social">
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp {WHATSAPP_DISPLAY}</a>
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
           </div>
@@ -145,7 +144,6 @@ export default function Layout({ children }) {
               <p className="foot-h">Direct</p>
               <ul className="foot-list">
                 <li><a href={MAIL}>{EMAIL}</a></li>
-                <li><a href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a></li>
                 <li><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp {WHATSAPP_DISPLAY}</a></li>
               </ul>
             </div>

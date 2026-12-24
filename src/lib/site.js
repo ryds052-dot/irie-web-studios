@@ -1,8 +1,6 @@
 export const SITE_URL = "https://iriewebstudios.com";
 export const BRAND = "IRIE.";
 export const EMAIL = "iriewebstudios@iriewebstudios.com";
-export const PHONE = "+18765206119";
-export const PHONE_DISPLAY = "+1 (876) 520-6119";
 export const WHATSAPP = "18764354047";
 export const WHATSAPP_DISPLAY = "+1 (876) 435-4047";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hi IRIE. — I'd like to discuss a project.")}`;
